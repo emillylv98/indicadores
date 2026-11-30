@@ -29,6 +29,9 @@
 [data-loja="lem"]{--l1:#4a5560;--l2:#2f6db5;--l3:#3c9a5f;--hdr:#c62f2f}
 
 *{box-sizing:border-box}
+::selection{background:color-mix(in srgb,var(--l2) 35%,transparent)}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--l1) 40%,transparent) transparent}
+input{caret-color:var(--l1)}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input{-webkit-user-select:text;user-select:text}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
@@ -78,8 +81,11 @@ main .inner{display:flex;flex-direction:column;gap:18px}
 
 /* PDV | WEB lado a lado */
 .canais{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.canal{display:flex;flex-direction:column;gap:14px;border-top:5px solid var(--l1)}
-.canal.web{border-top-color:var(--l2)}
+.canal{display:flex;flex-direction:column;gap:14px;border-color:color-mix(in srgb,var(--l1) 35%,var(--line))}
+.canal.web{border-color:color-mix(in srgb,var(--l2) 45%,var(--line))}
+.canal-h>span:first-child{display:inline-flex;align-items:center;gap:8px}
+.canal-h>span:first-child::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--l1);flex:none}
+.canal.web .canal-h>span:first-child::before{background:var(--l2)}
 .canal-h{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .ringbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ringbox .fig{display:flex;flex-direction:column;gap:2px;font-size:.82rem;min-width:0}
@@ -110,7 +116,7 @@ main .inner{display:flex;flex-direction:column;gap:18px}
 /* consultoras (farmacêutica) */
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .seg{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
-.seg button{border:0;background:none;color:var(--muted);border-radius:7px;padding:6px 10px;font-size:.82rem;white-space:nowrap}
+.seg button{border:0;background:none;color:var(--muted);border-radius:7px;padding:9px 12px;min-height:36px;font-size:.82rem;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--l1);color:#fff;font-weight:600}
 .grid-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .pcard{display:flex;flex-direction:column;gap:12px}
@@ -140,8 +146,8 @@ tr.rjrow{cursor:pointer} tr.rjrow:hover td{background:var(--bg)}
 .nr.feito{opacity:.55} .nr.feito b{text-decoration:line-through}
 .rejtag.nd{color:var(--muted);background:var(--track);font-weight:500}
 .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
-.mcanal{border-radius:12px;background:var(--bg);padding:10px;display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--l1)}
-.mcanal.web{border-left-color:var(--l2)}
+.mcanal{border-radius:12px;background:color-mix(in srgb,var(--l1) 7%,var(--bg));border:1px solid color-mix(in srgb,var(--l1) 22%,transparent);padding:10px;display:flex;flex-direction:column;gap:8px}
+.mcanal.web{background:color-mix(in srgb,var(--l2) 9%,var(--bg));border-color:color-mix(in srgb,var(--l2) 30%,transparent)}
 .mcanal .top{display:flex;align-items:center;gap:8px}
 .mcanal .lbl{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .mcanal .val{font-size:.76rem;color:var(--muted)}
@@ -250,6 +256,7 @@ const tabelas = canais => `<details><summary>Ver números completos</summary><di
 
 const legenda = `<p class="legenda"><span><i style="background:var(--l1)"></i>realizado</span><span><i style="background:var(--l3);opacity:.7"></i>projeção do mês</span><span><span class="pill ok">100%+</span> meta</span><span><span class="pill med">85–99%</span> perto</span><span><span class="pill baixo">&lt;85%</span> atenção</span></p>`;
 
+const icX = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
 const listaOrc = orcs => !orcs||!orcs.length ? "" : `<div class="olist">${orcs.map(o=>`<div><b>Nº ${esc(o.nr)}</b><span class="muted">${esc(o.data)} · ${o.itens} ${o.itens>1?"fórmulas":"fórmula"}</span><span>R$ ${brl(o.valor)}</span></div>`).join("")}</div>`;
 
 function blocoRej(rej, titulo){
@@ -312,7 +319,7 @@ const tabRej = (corpo) => `<div class="tbl-wrap"><table class="rjt"><thead><tr><
 
 const marcado = r => { try{ return localStorage.getItem("nr:"+r)==="1"; }catch(e){ return false; } };
 function blocoNR(itens, porVend){
-  if(!sessao.pend || !itens.length) return `<div class="card vazio">${sessao.pend?"Nenhuma venda pendente de passar no caixa. 👏":"Ainda sem o relatório de vendas não recebidas."}</div>`;
+  if(!sessao.pend || !itens.length) return `<div class="card vazio">${sessao.pend?"Nenhuma venda pendente de passar no caixa. Tudo em dia.":"Ainda sem o relatório de vendas não recebidas."}</div>`;
   const grupos = {};
   for(const x of itens){ const g = porVend ? x.vend : x.filial; (grupos[g] = grupos[g]||[]).push(x); }
   const nomes = Object.keys(grupos).sort((a,b)=>grupos[b].length-grupos[a].length);
@@ -360,9 +367,9 @@ function totalPessoa(p){
 }
 
 function cardPessoa(p){
-  const rej = p.rej ? `<span class="rejtag num" title="Orçamentos rejeitados ${esc(p.rej.periodo||"")}">✕ ${p.rej.rej} rejeitados${p.rej.efet?` de ${p.rej.efet}`:""}</span>` : `<span class="rejtag nd">rejeitados: aguardando</span>`;
+  const rej = p.rej ? `<span class="rejtag num" title="Orçamentos rejeitados ${esc(p.rej.periodo||"")}">${icX} ${p.rej.rej} rejeitados${p.rej.efet?` de ${p.rej.efet}`:""}</span>` : `<span class="rejtag nd">rejeitados: aguardando</span>`;
   const mini = p.canais.map(c=>`<div class="mcanal ${cls(c.canal)}">
-      <div class="top">${ring(c.pct.tot, 52)}<div style="display:flex;flex-direction:column;min-width:0"><span class="lbl">${c.canal||"Total"}</span><span class="val num">${k(c.real.tot)} / ${k(c.meta.tot)}</span>${faltaHtml(c,true)}${p.rej&&p.rej.canais&&p.rej.canais[c.canal]?`<span class="val num" style="color:var(--bad)">✕ ${p.rej.canais[c.canal].rej} rejeit.</span>`:""}</div></div>
+      <div class="top">${ring(c.pct.tot, 52)}<div style="display:flex;flex-direction:column;min-width:0"><span class="lbl">${c.canal||"Total"}</span><span class="val num">${k(c.real.tot)} / ${k(c.meta.tot)}</span>${faltaHtml(c,true)}${p.rej&&p.rej.canais&&p.rej.canais[c.canal]?`<span class="val num" style="color:var(--bad);display:inline-flex;gap:4px;align-items:center">${icX} ${p.rej.canais[c.canal].rej} rejeitados</span>`:""}</div></div>
       <div class="chips">${CATS.filter(([x])=>temCat(c,x)).map(([x,n])=>`<span class="${classe(c.pct[x])}">${n.split(" ")[0].slice(0,5)}. ${pct0(c.pct[x])}</span>`).join("")}</div></div>`).join("");
   return `<div class="card pcard"><div class="pcard-h"><h3>${esc(p.pessoa)}</h3>${rej}</div><div class="mini">${mini}</div>${tabelas(p.canais)}</div>`;
 }
