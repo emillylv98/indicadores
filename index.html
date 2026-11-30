@@ -127,6 +127,17 @@ main .inner{display:flex;flex-direction:column;gap:18px}
 .olist div:last-child{border-bottom:0}
 .olist b{font-family:var(--f-display)}
 tr.rjrow{cursor:pointer} tr.rjrow:hover td{background:var(--bg)}
+.falta{border-radius:12px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:2px;font-size:.82rem}
+.falta b{font-family:var(--f-display);font-size:1.15rem;color:var(--ink)}
+.falta.ok{background:var(--good-bg);color:var(--good)} .falta.ok b{color:var(--good)}
+.nrg{display:flex;flex-direction:column;gap:6px}
+.nrg-h span:last-child{white-space:nowrap}
+.nrg-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.nr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:.85rem}
+.nr input{width:22px;height:22px;accent-color:var(--good);margin:0}
+.nr .who{display:flex;flex-direction:column;min-width:0}
+.nr .who span{color:var(--muted);font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nr.feito{opacity:.55} .nr.feito b{text-decoration:line-through}
 .rejtag.nd{color:var(--muted);background:var(--track);font-weight:500}
 .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .mcanal{border-radius:12px;background:var(--bg);padding:10px;display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--l1)}
@@ -214,11 +225,21 @@ function barras(b){
       <span class="cat-v num">${k(b.real[c])} de ${k(m)}</span></div>`;}).join("")}</div>`;
 }
 
+let DIAS_REST = 0;
+function faltaHtml(b, compacto){
+  const f = (b.meta.tot||0) - (b.real.tot||0);
+  if(!b.meta.tot) return "";
+  if(f<=0) return `<div class="falta ok"><span>Meta batida</span><b class="num">+R$ ${k(-f)}</b></div>`;
+  const pd = DIAS_REST>0 ? f/DIAS_REST : f;
+  if(compacto) return `<span class="val num">falta ${k(f)} · ${k(pd)}/dia</span>`;
+  const dr = DIAS_REST.toLocaleString("pt-BR",{maximumFractionDigits:2});
+  return `<div class="falta"><span>Falta para a meta</span><b class="num">R$ ${k(f)}</b><span class="num">vender <strong>R$ ${k(pd)}/dia</strong></span><span class="num">${DIAS_REST>0?`${dr} ${DIAS_REST>1?"dias úteis restantes":"dia útil restante"}`:"último dia"}</span></div>`;
+}
 function cartaoCanal(cn){
   return `<div class="card canal ${cls(cn.canal)}">
     <div class="canal-h"><span>${nomeCanal(cn.canal)}</span></div>
     <div class="ringbox">${ring(cn.pct.tot, 84)}<div class="fig num"><span>Realizado</span><b>R$ ${k(cn.real.tot)}</b><span>meta ${k(cn.meta.tot)}</span><span>projeção ${k(cn.proj.tot)}</span></div></div>
-    ${barras(cn)}</div>`;
+    ${faltaHtml(cn)}${barras(cn)}</div>`;
 }
 
 function tabela(b, titulo){
@@ -279,7 +300,7 @@ function telaLogin(msg){
   });
 }
 
-const abasHtml = () => `<div class="abas" role="group" aria-label="Tela">${[["vendas","Vendas"],["rej","Orçamentos rejeitados"]].map(([v,n])=>`<button data-aba="${v}" aria-pressed="${aba===v}">${n}</button>`).join("")}</div>`;
+const abasHtml = () => `<div class="abas" role="group" aria-label="Tela">${[["vendas","Vendas"],["rej","Rejeitados"],["nr","Não recebidas"]].map(([v,n])=>`<button data-aba="${v}" aria-pressed="${aba===v}">${n}</button>`).join("")}</div>`;
 
 let rjAberto = null;
 function linhasRej(lista){
@@ -289,12 +310,33 @@ function linhasRej(lista){
 }
 const tabRej = (corpo) => `<div class="tbl-wrap"><table class="rjt"><thead><tr><th></th><th>Feitos</th><th>Aprov.</th><th>Rejeit.</th><th>% rej.</th></tr></thead><tbody>${corpo}</tbody></table></div>`;
 
+const marcado = r => { try{ return localStorage.getItem("nr:"+r)==="1"; }catch(e){ return false; } };
+function blocoNR(itens, porVend){
+  if(!sessao.pend || !itens.length) return `<div class="card vazio">${sessao.pend?"Nenhuma venda pendente de passar no caixa. 👏":"Ainda sem o relatório de vendas não recebidas."}</div>`;
+  const grupos = {};
+  for(const x of itens){ const g = porVend ? x.vend : x.filial; (grupos[g] = grupos[g]||[]).push(x); }
+  const nomes = Object.keys(grupos).sort((a,b)=>grupos[b].length-grupos[a].length);
+  const tot = itens.reduce((s,x)=>s+x.valor,0);
+  let h = `<div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Vendas não recebidas${sessao.pend.ate?` · até ${esc(sessao.pend.ate)}`:""}</span></div>
+    <div class="tend"><b class="num" style="font-size:2rem">${itens.length}</b><span class="muted">${itens.length>1?"vendas":"venda"} · R$ ${brl(tot)}</span></div>
+    <span class="muted" style="font-size:.8rem">${porVend?"O que cada consultora ainda não passou no caixa.":"Passe no caixa e marque aqui para se organizar. A marcação fica só no seu celular; quando o caixa receber, a venda some da lista na próxima atualização."}</span></div>`;
+  for(const g of nomes){
+    const l = grupos[g].sort((a,b)=>a.data.split("/").reverse().join("").localeCompare(b.data.split("/").reverse().join("")));
+    const sub = porVend ? (()=>{const c={};l.forEach(x=>c[x.filial]=(c[x.filial]||0)+1);return Object.entries(c).map(([f,n])=>`${n} ${f}`).join(" · ");})() : "";
+    h += `<details class="card nrg" ${porVend?"":"open"}><summary class="nrg-h"><span>${esc(g)} (${l.length})</span><span class="num">R$ ${brl(l.reduce((s,x)=>s+x.valor,0))}</span></summary>${sub?`<span class="muted" style="font-size:.78rem">${esc(sub)}</span>`:""}
+      ${l.map(x=>`<label class="nr ${marcado(x.req)?"feito":""}"><input type="checkbox" data-nr="${esc(x.req)}" ${marcado(x.req)?"checked":""}><div class="who"><b>Nº ${esc(x.req)}${porVend?` · ${esc(x.filial)}`:""}</b><span>${esc(x.data)} · ${esc(x.cliente)}</span></div><span class="num">R$ ${brl(x.valor)}</span></label>`).join("")}</details>`;
+  }
+  return h;
+}
+
 function telaConsultora(){
   const lojas = sessao.lojas;
   const L0 = lojas[0];
   app.dataset.loja = L0 ? L0.slug : "";
   let h = header(L0);
+  DIAS_REST = L0 ? Math.max(0, L0.diasUteis - L0.diasRealizados) : 0;
   h += `<main class="pad"><div class="inner">` + abasHtml();
+  if(aba==="nr"){ app.innerHTML = h + blocoNR((sessao.pend&&sessao.pend.itens)||[], false) + `</div></main>`; ligar(); return; }
   if(aba==="rej"){
     let tem = false;
     for(const L of lojas){ if(L.rej){ tem = true; h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">${lojas.length>1?`<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`:""}${blocoRej(L.rej, "Seus orçamentos rejeitados")}</section>`; } }
@@ -306,7 +348,6 @@ function telaConsultora(){
     h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">`;
     if(lojas.length>1) h += `<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`;
     h += `<div class="canais">${L.canais.map(cartaoCanal).join("")}</div>`;
-    h += blocoRej(L.rej, "Seus orçamentos rejeitados");
     h += tabelas(L.canais) + `</section>`;
   }
   h += legenda + `<p class="muted" style="font-size:.8rem;margin:0">Projeção = quanto você fecha o mês se mantiver o ritmo de hoje. % = projeção ÷ meta.</p></div></main>`;
@@ -321,7 +362,7 @@ function totalPessoa(p){
 function cardPessoa(p){
   const rej = p.rej ? `<span class="rejtag num" title="Orçamentos rejeitados ${esc(p.rej.periodo||"")}">✕ ${p.rej.rej} rejeitados${p.rej.efet?` de ${p.rej.efet}`:""}</span>` : `<span class="rejtag nd">rejeitados: aguardando</span>`;
   const mini = p.canais.map(c=>`<div class="mcanal ${cls(c.canal)}">
-      <div class="top">${ring(c.pct.tot, 52)}<div style="display:flex;flex-direction:column;min-width:0"><span class="lbl">${c.canal||"Total"}</span><span class="val num">${k(c.real.tot)} / ${k(c.meta.tot)}</span>${p.rej&&p.rej.canais&&p.rej.canais[c.canal]?`<span class="val num" style="color:var(--bad)">✕ ${p.rej.canais[c.canal].rej} rejeit.</span>`:""}</div></div>
+      <div class="top">${ring(c.pct.tot, 52)}<div style="display:flex;flex-direction:column;min-width:0"><span class="lbl">${c.canal||"Total"}</span><span class="val num">${k(c.real.tot)} / ${k(c.meta.tot)}</span>${faltaHtml(c,true)}${p.rej&&p.rej.canais&&p.rej.canais[c.canal]?`<span class="val num" style="color:var(--bad)">✕ ${p.rej.canais[c.canal].rej} rejeit.</span>`:""}</div></div>
       <div class="chips">${CATS.filter(([x])=>temCat(c,x)).map(([x,n])=>`<span class="${classe(c.pct[x])}">${n.split(" ")[0].slice(0,5)}. ${pct0(c.pct[x])}</span>`).join("")}</div></div>`).join("");
   return `<div class="card pcard"><div class="pcard-h"><h3>${esc(p.pessoa)}</h3>${rej}</div><div class="mini">${mini}</div>${tabelas(p.canais)}</div>`;
 }
@@ -334,7 +375,9 @@ function telaGestao(){
   let h = header(L, tabs);
   h += `<main class="pad"><div class="inner">`;
   if(!L){ app.innerHTML = h + `<div class="card vazio">Nenhuma loja liberada para este login.</div></div></main>`; ligar(); return; }
+  DIAS_REST = Math.max(0, L.diasUteis - L.diasRealizados);
   h += abasHtml();
+  if(aba==="nr"){ app.innerHTML = h + blocoNR((sessao.pend&&sessao.pend.itens)||[], true) + `</div></main>`; ligar(); return; }
   if(aba==="rej"){
     const per = (L.pessoas.find(p=>p.rej&&p.rej.periodo)||{rej:{}}).rej.periodo;
     const lin = [];
@@ -351,7 +394,7 @@ function telaGestao(){
   }
   // total da loja
   h += `<h2 class="sec-title"><span class="chip"></span>Total da loja</h2>
-    <div class="canais"><div class="card canal">${`<div class="canal-h"><span>Tendência geral</span></div><div class="ringbox">${ring(L.total.pct.tot,96)}<div class="fig num"><span>Realizado</span><b>R$ ${k(L.total.real.tot)}</b><span>meta ${k(L.total.meta.tot)}</span><span>projeção ${k(L.total.proj.tot)}</span></div></div>`}${barras(L.total)}</div>
+    <div class="canais"><div class="card canal">${`<div class="canal-h"><span>Tendência geral</span></div><div class="ringbox">${ring(L.total.pct.tot,96)}<div class="fig num"><span>Realizado</span><b>R$ ${k(L.total.real.tot)}</b><span>meta ${k(L.total.meta.tot)}</span><span>projeção ${k(L.total.proj.tot)}</span></div></div>`}${faltaHtml(L.total)}${barras(L.total)}</div>
     <div class="card" style="display:flex;flex-direction:column;gap:14px"><div class="canal-h"><span>Orçamentos rejeitados no mês</span></div>
       ${L.orc && L.orc.length ? `<div class="orc">${L.orc.map(o=>{const t=o.efet?o.rej/o.efet:null;return `<div class="orc-item"><span class="orc-lbl">${o.canal==="geral"?"Loja":o.canal.toUpperCase()}</span><span class="big num">${o.rej.toLocaleString("pt-BR")}</span><small class="num">de ${o.efet.toLocaleString("pt-BR")} feitos · ${pct(t)} rejeitado</small><div class="rejbar"><i style="width:${Math.min(100,(t||0)*100)}%"></i></div></div>`;}).join("")}</div>` : `<p class="aguarda">Sem dados de orçamentos nesta planilha.</p>`}
     </div></div>`;
@@ -368,6 +411,7 @@ function telaGestao(){
 }
 
 function ligar(){
+  app.querySelectorAll("[data-nr]").forEach(cb=>cb.onchange=()=>{ try{ cb.checked?localStorage.setItem("nr:"+cb.dataset.nr,"1"):localStorage.removeItem("nr:"+cb.dataset.nr); }catch(e){} cb.closest(".nr").classList.toggle("feito", cb.checked); });
   app.querySelectorAll("[data-aba]").forEach(b=>b.onclick=()=>{aba=b.dataset.aba;render();});
   app.querySelectorAll("[data-rj]").forEach(tr=>{const t=()=>{rjAberto = rjAberto===tr.dataset.rj?null:tr.dataset.rj; render();}; tr.onclick=t; tr.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();t();}};});
   app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{lojaSel=+b.dataset.i;render();});
