@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"></head>
+<body>
+<title>Indicadores de Vendas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: faixa colorida da loja no topo; abaixo, cartões. PDV e WEB sempre lado a lado (2 colunas, também no celular). */
+:root{
+  --bg:#f2f4f3; --surface:#ffffff; --ink:#15201d; --muted:#5f6d69; --line:#dde3e1; --track:#e7ecea;
+  --good:#1d7a46; --good-bg:#e2f3e8; --warn:#9a6200; --warn-bg:#fcefd6; --bad:#b23a2e; --bad-bg:#fbe4e1;
+  /* loja (padrão = Matriz) */
+  --l1:#0e5f63; --l2:#f28c28; --l3:#f6c445; --hdr:#0e5f63; --on-hdr:#ffffff;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1413; --surface:#171e1c; --ink:#e6eeeb; --muted:#97a6a2; --line:#2a3431; --track:#26302d;
+  --good:#6fd39a; --good-bg:#17331f; --warn:#f0bb5a; --warn-bg:#3a2c11; --bad:#f08a7e; --bad-bg:#3d1f1b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1413; --surface:#171e1c; --ink:#e6eeeb; --muted:#97a6a2; --line:#2a3431; --track:#26302d;
+  --good:#6fd39a; --good-bg:#17331f; --warn:#f0bb5a; --warn-bg:#3a2c11; --bad:#f08a7e; --bad-bg:#3d1f1b; color-scheme:dark}
+/* cores de cada loja (das planilhas) */
+[data-loja="palmas"]{--l1:#0e5f63;--l2:#f28c28;--l3:#f6c445;--hdr:#0e5f63}
+[data-loja="teotonio"]{--l1:#1f4fa0;--l2:#3d8bd9;--l3:#9cc6f0;--hdr:#1f4fa0}
+[data-loja="guarai"]{--l1:#d2601a;--l2:#f2a516;--l3:#fbd46b;--hdr:#d2601a}
+[data-loja="lem"]{--l1:#4a5560;--l2:#2f6db5;--l3:#3c9a5f;--hdr:#c62f2f}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--l2);outline-offset:2px}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.inner{max-width:980px;margin:0 auto}
+
+/* login */
+.login{max-width:380px;margin:0 auto;padding-block:9vh 40px;display:flex;flex-direction:column;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:.9rem;letter-spacing:.08em;text-transform:uppercase}
+.login .brand{color:var(--l1)}
+.stripes{display:flex;height:6px;border-radius:99px;overflow:hidden;width:96px}
+.stripes i{flex:1}
+form.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px}
+label{font-size:.78rem;font-weight:600;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;display:flex;flex-direction:column;gap:6px}
+input{font:inherit;font-size:1rem;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-transform:none;letter-spacing:0}
+.btn{background:var(--l1);color:#fff;border:0;border-radius:10px;padding:13px 16px;font-weight:600;font-size:1rem}
+.btn[disabled]{opacity:.6;cursor:wait}
+.erro{color:var(--bad);font-size:.9rem;min-height:1.2em;margin:0}
+.lock{font-size:.82rem;color:var(--muted);display:flex;gap:8px;align-items:flex-start;margin:0}
+
+/* faixa da loja */
+.hdr{background:var(--hdr);color:var(--on-hdr);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:22px;position:relative;overflow:hidden}
+.hdr::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:var(--l2);opacity:.28}
+.hdr::before{content:"";position:absolute;right:70px;bottom:-90px;width:160px;height:160px;border-radius:50%;background:var(--l3);opacity:.22}
+.hdr .inner{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sair{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 14px;font-size:.85rem}
+.hdr h1{font-size:1.75rem;color:#fff}
+.hdr .sub{font-size:.88rem;opacity:.85}
+.mesbar{display:flex;flex-direction:column;gap:6px;font-size:.85rem}
+.mesbar .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.mesbar .bar i{display:block;height:100%;background:var(--l3)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:99px;padding:7px 14px;font-size:.88rem;display:flex;align-items:center;gap:8px}
+.tab .dot{width:10px;height:10px;border-radius:50%;background:var(--l2)}
+.tab[aria-pressed="true"]{background:#fff;color:var(--hdr);font-weight:600}
+
+main{padding-block:20px 48px}
+main .inner{display:flex;flex-direction:column;gap:18px}
+.sec-title{display:flex;align-items:center;gap:10px;font-size:1.05rem}
+.sec-title .chip{width:12px;height:12px;border-radius:4px;background:var(--l2)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+
+/* PDV | WEB lado a lado */
+.canais{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.canal{display:flex;flex-direction:column;gap:14px;border-top:5px solid var(--l1)}
+.canal.web{border-top-color:var(--l2)}
+.canal-h{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ringbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ringbox .fig{display:flex;flex-direction:column;gap:2px;font-size:.82rem;min-width:0}
+.ringbox .fig b{font-size:1rem;color:var(--ink)}
+.ring{flex:none}
+.ring text{font-family:var(--f-display);font-weight:800;fill:var(--ink)}
+.cats{display:flex;flex-direction:column;gap:10px}
+.cat{display:flex;flex-direction:column;gap:4px;font-size:.8rem}
+.cat-h{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.track{position:relative;height:8px;border-radius:99px;background:var(--track);overflow:hidden}
+.track .proj{position:absolute;inset:0 auto 0 0;background:var(--l3);opacity:.55;border-radius:99px}
+.track .real{position:absolute;inset:0 auto 0 0;background:var(--l1);border-radius:99px}
+.canal.web .track .real{background:var(--l2)}
+.cat-v{color:var(--muted);font-size:.74rem}
+.pill{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{color:var(--good);background:var(--good-bg)} .med{color:var(--warn);background:var(--warn-bg)} .baixo{color:var(--bad);background:var(--bad-bg)} .nd{color:var(--muted);background:var(--track)}
+
+/* orçamentos */
+.orc{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.orc-item{display:flex;flex-direction:column;gap:4px}
+.orc-item .big{font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1;color:var(--bad)}
+.orc-item small{color:var(--muted);font-size:.8rem}
+.orc-lbl{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rejbar{height:8px;border-radius:99px;background:var(--good-bg);overflow:hidden}
+.rejbar i{display:block;height:100%;background:var(--bad)}
+.aguarda{font-size:.82rem;color:var(--muted);background:var(--track);border-radius:10px;padding:10px 12px}
+
+/* consultoras (farmacêutica) */
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.seg{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:var(--muted);border-radius:7px;padding:6px 10px;font-size:.82rem;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--l1);color:#fff;font-weight:600}
+.grid-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.pcard{display:flex;flex-direction:column;gap:12px}
+.pcard-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pcard-h h3{font-size:1.08rem}
+.rejtag{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;color:var(--bad);background:var(--bad-bg);padding:3px 10px;border-radius:99px;white-space:nowrap}
+.abas{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.abas button{flex:1;border:0;background:none;color:var(--muted);border-radius:9px;padding:10px 8px;font-weight:600;font-size:.9rem}
+.abas button[aria-pressed="true"]{background:var(--l1);color:#fff}
+.cn{font-size:.72rem;color:var(--muted);font-weight:600}
+.rjt td:nth-child(n+2),.rjt th:nth-child(n+2){text-align:right}
+.olist{display:flex;flex-direction:column;margin-top:4px;max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.olist div{display:grid;grid-template-columns:auto 1fr auto;white-space:nowrap;gap:10px;align-items:baseline;padding:8px 10px;border-bottom:1px solid var(--line);font-size:.84rem;font-variant-numeric:tabular-nums}
+.olist div:last-child{border-bottom:0}
+.olist b{font-family:var(--f-display)}
+tr.rjrow{cursor:pointer} tr.rjrow:hover td{background:var(--bg)}
+.rejtag.nd{color:var(--muted);background:var(--track);font-weight:500}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.mcanal{border-radius:12px;background:var(--bg);padding:10px;display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--l1)}
+.mcanal.web{border-left-color:var(--l2)}
+.mcanal .top{display:flex;align-items:center;gap:8px}
+.mcanal .lbl{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mcanal .val{font-size:.76rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips span{font-size:.7rem;padding:1px 6px;border-radius:6px;font-variant-numeric:tabular-nums}
+
+details{font-size:.85rem}
+summary{cursor:pointer;color:var(--l1);font-weight:600;padding:2px 0}
+:root:not([data-theme="light"]) summary{color:inherit}
+.tbls{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.8rem;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:700;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-bottom:4px}
+th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+tr.tot td{font-weight:700;border-bottom:0}
+.legenda{font-size:.8rem;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.legenda i{display:inline-block;width:18px;height:8px;border-radius:99px;vertical-align:middle;margin-right:4px}
+.vazio{text-align:center;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.track .real,.track .proj{transition:width .5s ease-out}}
+</style>
+
+<div id="app"></div>
+
+<script>
+(function(){
+const SAL_ID = "indicadores-v1:";
+const CATS = [["man","Manipulado"],["mp","Marca própria"],["rev","Revenda"],["ter","Terceiros"]];
+const app = document.getElementById("app");
+let sessao = null, lojaSel = 0, ordem = "pct", aba = "vendas";
+
+const semAcento = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"");
+const normLogin = s => semAcento(s).trim().toLowerCase().replace(/\s+/g,".");
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const brl = v => (v==null?"–":v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}));
+const k = v => v==null?"–":(Math.abs(v)>=1000?(v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil":v.toLocaleString("pt-BR",{maximumFractionDigits:0}));
+const pct = v => (v==null?"–":(v*100).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+"%");
+const pct0 = v => (v==null?"–":Math.round(v*100)+"%");
+const classe = v => v==null?"nd":(v>=1?"ok":(v>=.85?"med":"baixo"));
+const cor = v => v==null?"var(--muted)":(v>=1?"var(--good)":(v>=.85?"var(--warn)":"var(--bad)"));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cap = s => s.charAt(0)+s.slice(1).toLowerCase();
+const nomeCanal = c => c==="PDV"?"Balcão · PDV":c==="WEB"?"Web":"Resultado";
+const cls = c => c==="WEB"?"web":"";
+const temCat = (b,c) => (b.meta[c]||0)!==0 || (b.real[c]||0)!==0;
+
+async function idArquivo(login){
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(SAL_ID + normLogin(login)));
+  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,24);
+}
+async function abrir(login, senha){
+  const id = await idArquivo(login);
+  let pac;
+  if(window.DADOS_EMBUTIDOS){ pac = window.DADOS_EMBUTIDOS[id]; if(!pac) throw new Error("login"); }
+  else { const r = await fetch("d/" + id + ".json", {cache:"no-store"}); if(!r.ok) throw new Error("login"); pac = await r.json(); }
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha.trim()), "PBKDF2", false, ["deriveKey"]);
+  const chave = await crypto.subtle.deriveKey({name:"PBKDF2", hash:"SHA-256", salt:b64(pac.salt), iterations:pac.it},
+    base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const txt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(pac.iv)}, chave, b64(pac.ct));
+  return JSON.parse(new TextDecoder().decode(txt));
+}
+
+const logo = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><path d="M7 16V12M12 16V8M17 16v-6" stroke="var(--hdr)" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+
+function ring(v, size){
+  const r = 40, c = 2*Math.PI*r, f = Math.max(0, Math.min(1, v||0));
+  const fs = size>70 ? 21 : 24;
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${pct(v)} da meta projetada">
+    <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--track)" stroke-width="10"/>
+    <circle cx="50" cy="50" r="${r}" fill="none" stroke="${cor(v)}" stroke-width="10" stroke-linecap="round"
+      stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/>
+    <text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="${fs}">${v==null?"–":Math.round(v*100)+"%"}</text></svg>`;
+}
+
+function barras(b){
+  return `<div class="cats">${CATS.filter(([c])=>temCat(b,c)).map(([c,n])=>{
+    const m = b.meta[c]||0, re = Math.min(100, m? b.real[c]/m*100 : (b.real[c]>0?100:0)), pr = Math.min(100, m? b.proj[c]/m*100 : 0);
+    return `<div class="cat"><div class="cat-h"><span>${n}</span><span class="pill ${classe(b.pct[c])}">${pct0(b.pct[c])}</span></div>
+      <div class="track"><span class="proj" style="width:${pr}%"></span><span class="real" style="width:${re}%"></span></div>
+      <span class="cat-v num">${k(b.real[c])} de ${k(m)}</span></div>`;}).join("")}</div>`;
+}
+
+function cartaoCanal(cn){
+  return `<div class="card canal ${cls(cn.canal)}">
+    <div class="canal-h"><span>${nomeCanal(cn.canal)}</span></div>
+    <div class="ringbox">${ring(cn.pct.tot, 84)}<div class="fig num"><span>Realizado</span><b>R$ ${k(cn.real.tot)}</b><span>meta ${k(cn.meta.tot)}</span><span>projeção ${k(cn.proj.tot)}</span></div></div>
+    ${barras(cn)}</div>`;
+}
+
+function tabela(b, titulo){
+  const lin = [...CATS,["tot","Total"]].map(([c,n])=>`<tr class="${c==="tot"?"tot":""}"><td>${n}</td><td>${brl(b.meta[c])}</td><td>${brl(b.real[c])}</td><td>${brl(b.proj[c])}</td><td><span class="pill ${classe(b.pct[c])}">${pct(b.pct[c])}</span></td></tr>`).join("");
+  return `<div class="tbl-wrap"><table>${titulo?`<caption>${esc(titulo)}</caption>`:""}<thead><tr><th></th><th>Meta</th><th>Realizado</th><th>Projetado</th><th>%</th></tr></thead><tbody>${lin}</tbody></table></div>`;
+}
+const tabelas = canais => `<details><summary>Ver números completos</summary><div class="tbls">${canais.map(c=>tabela(c, canais.length>1?nomeCanal(c.canal):"")).join("")}</div></details>`;
+
+const legenda = `<p class="legenda"><span><i style="background:var(--l1)"></i>realizado</span><span><i style="background:var(--l3);opacity:.7"></i>projeção do mês</span><span><span class="pill ok">100%+</span> meta</span><span><span class="pill med">85–99%</span> perto</span><span><span class="pill baixo">&lt;85%</span> atenção</span></p>`;
+
+const listaOrc = orcs => !orcs||!orcs.length ? "" : `<div class="olist">${orcs.map(o=>`<div><b>Nº ${esc(o.nr)}</b><span class="muted">${esc(o.data)} · ${o.itens} ${o.itens>1?"fórmulas":"fórmula"}</span><span>R$ ${brl(o.valor)}</span></div>`).join("")}</div>`;
+
+function blocoRej(rej, titulo){
+  if(!rej) return "";
+  const itens = Object.keys(rej.canais||{}).length ? Object.entries(rej.canais).map(([c,v])=>[c,v]) : [["",rej]];
+  return `<div class="card" style="display:flex;flex-direction:column;gap:12px"><div class="canal-h"><span>${titulo}${rej.periodo?` · ${esc(rej.periodo)}`:""}</span></div><div class="orc" style="grid-template-columns:1fr;gap:18px">${itens.map(([c,v])=>{const t=v.efet?v.rej/v.efet:null;
+    return `<div class="orc-item"><span class="orc-lbl">${c||"Total"}</span><span class="big num">${v.rej}</span><small class="num">rejeitados de ${v.efet} feitos${t!=null?` · ${pct0(t)}`:""}</small>${t!=null?`<div class="rejbar"><i style="width:${Math.min(100,t*100)}%"></i></div>`:""}${rej.lista&&rej.lista[c]?`<details open><summary>Ver os números dos orçamentos (${rej.lista[c].length})</summary>${listaOrc(rej.lista[c])}</details>`:""}</div>`;}).join("")}</div></div>`;
+}
+
+function header(L, extra){
+  const d = L ? `<div class="mesbar"><span class="sub">${esc(cap(L.mes))} · ${brl(L.diasRealizados)} de ${brl(L.diasUteis)} dias úteis</span><div class="bar"><i style="width:${Math.min(100,(L.diasRealizados/L.diasUteis*100)||0)}%"></i></div></div>` : "";
+  return `<header class="hdr pad"><div class="inner">
+    <div class="hdr-top"><div class="brand">${logo}<span>${L?esc(L.loja):"Indicadores"}</span></div><button class="sair" id="sair">Sair</button></div>
+    <div><h1>Olá, ${esc(sessao.nome.split(" ")[0])}</h1><span class="sub">Atualizado em ${esc(sessao.atualizado)}</span></div>
+    ${d}${extra||""}</div></header>`;
+}
+
+function telaLogin(msg){
+  document.documentElement.removeAttribute("data-loja");
+  let ult = ""; try{ ult = localStorage.getItem("ind-login")||""; }catch(e){}
+  app.innerHTML = `<div class="login pad" data-loja="palmas">
+    <div class="stripes"><i style="background:#0e5f63"></i><i style="background:#f28c28"></i><i style="background:#f6c445"></i><i style="background:#1f4fa0"></i><i style="background:#c62f2f"></i></div>
+    <div class="brand">${logo} Indicadores de vendas</div>
+    <h1>Entre para ver seus números</h1>
+    <form class="card" id="f" autocomplete="on">
+      <label for="u">Login<input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${esc(ult)}" placeholder="ex.: fran"></label>
+      <label for="p">Senha<input id="p" name="password" type="password" autocomplete="current-password" required></label>
+      <p class="erro" id="e" role="alert">${msg?esc(msg):""}</p>
+      <button class="btn" id="b" type="submit">Entrar</button>
+    </form>
+    <p class="lock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>
+    Cada pessoa só abre os próprios dados. Os números ficam trancados com a sua senha.</p>
+  </div>`;
+  (ult?document.getElementById("p"):document.getElementById("u")).focus();
+  document.getElementById("f").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const u = document.getElementById("u").value, p = document.getElementById("p").value, b = document.getElementById("b");
+    b.disabled = true; b.textContent = "Abrindo…"; document.getElementById("e").textContent = "";
+    try{
+      sessao = await abrir(u, p);
+      try{ localStorage.setItem("ind-login", u.trim()); }catch(e){}
+      lojaSel = 0; aba = "vendas"; render(); window.scrollTo(0,0);
+    }catch(e){
+      b.disabled = false; b.textContent = "Entrar";
+      if(!(window.crypto && crypto.subtle)){ document.getElementById("e").textContent = "Este visualizador não consegue abrir o app. Baixe o arquivo e abra no Chrome (ou Safari no iPhone)."; return; }
+      document.getElementById("e").textContent = "Login ou senha não conferem. Confira e tente de novo; se esqueceu, peça uma nova senha à Emilly.";
+    }
+  });
+}
+
+const abasHtml = () => `<div class="abas" role="group" aria-label="Tela">${[["vendas","Vendas"],["rej","Orçamentos rejeitados"]].map(([v,n])=>`<button data-aba="${v}" aria-pressed="${aba===v}">${n}</button>`).join("")}</div>`;
+
+let rjAberto = null;
+function linhasRej(lista){
+  return lista.map(([nome, canal, v, orcs])=>{const t=v.efet?v.rej/v.efet:null; const id=nome+"|"+canal;
+    const det = orcs&&orcs.length&&rjAberto===id ? `<tr><td colspan="5">${listaOrc(orcs)}</td></tr>` : "";
+    return `<tr${orcs&&orcs.length?` class="rjrow" data-rj="${esc(id)}" tabindex="0"`:""}><td>${esc(nome)}${canal?`<span class="cn"> ${canal}</span>`:""}</td><td>${v.efet}</td><td>${v.efet-v.rej}</td><td><b style="color:var(--bad)">${v.rej}</b></td><td><span class="pill ${t==null?"nd":t<=.3?"ok":t<=.45?"med":"baixo"}">${pct0(t)}</span></td></tr>` + det;}).join("");
+}
+const tabRej = (corpo) => `<div class="tbl-wrap"><table class="rjt"><thead><tr><th></th><th>Feitos</th><th>Aprov.</th><th>Rejeit.</th><th>% rej.</th></tr></thead><tbody>${corpo}</tbody></table></div>`;
+
+function telaConsultora(){
+  const lojas = sessao.lojas;
+  const L0 = lojas[0];
+  app.dataset.loja = L0 ? L0.slug : "";
+  let h = header(L0);
+  h += `<main class="pad"><div class="inner">` + abasHtml();
+  if(aba==="rej"){
+    let tem = false;
+    for(const L of lojas){ if(L.rej){ tem = true; h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">${lojas.length>1?`<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`:""}${blocoRej(L.rej, "Seus orçamentos rejeitados")}</section>`; } }
+    if(!tem) h += `<div class="card vazio">Ainda não há orçamentos rejeitados registrados para você.</div>`;
+    app.innerHTML = h + `</div></main>`; ligar(); return;
+  }
+  if(!lojas.length) h += `<div class="card vazio">Ainda não há números para você neste mês.</div>`;
+  for(const L of lojas){
+    h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">`;
+    if(lojas.length>1) h += `<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`;
+    h += `<div class="canais">${L.canais.map(cartaoCanal).join("")}</div>`;
+    h += blocoRej(L.rej, "Seus orçamentos rejeitados");
+    h += tabelas(L.canais) + `</section>`;
+  }
+  h += legenda + `<p class="muted" style="font-size:.8rem;margin:0">Projeção = quanto você fecha o mês se mantiver o ritmo de hoje. % = projeção ÷ meta.</p></div></main>`;
+  app.innerHTML = h; ligar();
+}
+
+function totalPessoa(p){
+  const m = p.canais.reduce((s,c)=>s+(c.meta.tot||0),0), pr = p.canais.reduce((s,c)=>s+(c.proj.tot||0),0);
+  return m? pr/m : null;
+}
+
+function cardPessoa(p){
+  const rej = p.rej ? `<span class="rejtag num" title="Orçamentos rejeitados ${esc(p.rej.periodo||"")}">✕ ${p.rej.rej} rejeitados${p.rej.efet?` de ${p.rej.efet}`:""}</span>` : `<span class="rejtag nd">rejeitados: aguardando</span>`;
+  const mini = p.canais.map(c=>`<div class="mcanal ${cls(c.canal)}">
+      <div class="top">${ring(c.pct.tot, 52)}<div style="display:flex;flex-direction:column;min-width:0"><span class="lbl">${c.canal||"Total"}</span><span class="val num">${k(c.real.tot)} / ${k(c.meta.tot)}</span>${p.rej&&p.rej.canais&&p.rej.canais[c.canal]?`<span class="val num" style="color:var(--bad)">✕ ${p.rej.canais[c.canal].rej} rejeit.</span>`:""}</div></div>
+      <div class="chips">${CATS.filter(([x])=>temCat(c,x)).map(([x,n])=>`<span class="${classe(c.pct[x])}">${n.split(" ")[0].slice(0,5)}. ${pct0(c.pct[x])}</span>`).join("")}</div></div>`).join("");
+  return `<div class="card pcard"><div class="pcard-h"><h3>${esc(p.pessoa)}</h3>${rej}</div><div class="mini">${mini}</div>${tabelas(p.canais)}</div>`;
+}
+
+function telaGestao(){
+  const lojas = sessao.lojas;
+  const L = lojas[lojaSel];
+  app.dataset.loja = L ? L.slug : "";
+  const tabs = lojas.length>1 ? `<div class="tabs" role="group" aria-label="Loja">${lojas.map((x,i)=>`<button class="tab" data-i="${i}" data-loja="${esc(x.slug)}" aria-pressed="${i===lojaSel}"><span class="dot"></span>${esc(x.loja)}</button>`).join("")}</div>` : "";
+  let h = header(L, tabs);
+  h += `<main class="pad"><div class="inner">`;
+  if(!L){ app.innerHTML = h + `<div class="card vazio">Nenhuma loja liberada para este login.</div></div></main>`; ligar(); return; }
+  h += abasHtml();
+  if(aba==="rej"){
+    const per = (L.pessoas.find(p=>p.rej&&p.rej.periodo)||{rej:{}}).rej.periodo;
+    const lin = [];
+    for(const p of L.pessoas){ if(!p.rej) continue;
+      const cs = Object.entries(p.rej.canais||{});
+      const ls = p.rej.lista||{};
+      if(cs.length) cs.forEach(([c,v])=>lin.push([p.pessoa,c,v,ls[c]])); else lin.push([p.pessoa,"",p.rej,ls[""]]); }
+    lin.sort((a,b)=>b[2].rej-a[2].rej);
+    const totLoja = L.orc && L.orc.length ? tabRej(L.orc.map(o=>[o.canal==="geral"?"Loja toda":"Loja "+o.canal.toUpperCase(),"",o]).map(x=>linhasRej([x])).join("")) : "";
+    h += `${totLoja?`<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="canal-h"><span>Total da loja no mês</span></div>${totLoja}</div>`:""}
+      <div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="canal-h"><span>Por consultora${per?` · ${esc(per)}`:""}</span></div><span class="muted" style="font-size:.8rem">Toque no nome para ver os números dos orçamentos</span>
+      ${lin.length?tabRej(linhasRej(lin)):`<p class="aguarda">Ainda sem o relatório de rejeitados desta loja.</p>`}</div></div></main>`;
+    app.innerHTML = h; ligar(); return;
+  }
+  // total da loja
+  h += `<h2 class="sec-title"><span class="chip"></span>Total da loja</h2>
+    <div class="canais"><div class="card canal">${`<div class="canal-h"><span>Tendência geral</span></div><div class="ringbox">${ring(L.total.pct.tot,96)}<div class="fig num"><span>Realizado</span><b>R$ ${k(L.total.real.tot)}</b><span>meta ${k(L.total.meta.tot)}</span><span>projeção ${k(L.total.proj.tot)}</span></div></div>`}${barras(L.total)}</div>
+    <div class="card" style="display:flex;flex-direction:column;gap:14px"><div class="canal-h"><span>Orçamentos rejeitados no mês</span></div>
+      ${L.orc && L.orc.length ? `<div class="orc">${L.orc.map(o=>{const t=o.efet?o.rej/o.efet:null;return `<div class="orc-item"><span class="orc-lbl">${o.canal==="geral"?"Loja":o.canal.toUpperCase()}</span><span class="big num">${o.rej.toLocaleString("pt-BR")}</span><small class="num">de ${o.efet.toLocaleString("pt-BR")} feitos · ${pct(t)} rejeitado</small><div class="rejbar"><i style="width:${Math.min(100,(t||0)*100)}%"></i></div></div>`;}).join("")}</div>` : `<p class="aguarda">Sem dados de orçamentos nesta planilha.</p>`}
+    </div></div>`;
+  // consultoras
+  const ps = [...L.pessoas];
+  if(ordem==="pct") ps.sort((a,b)=>(totalPessoa(b)??-1)-(totalPessoa(a)??-1));
+  else if(ordem==="rej") ps.sort((a,b)=>((b.rej&&b.rej.rej)??-1)-((a.rej&&a.rej.rej)??-1));
+  else ps.sort((a,b)=>a.pessoa.localeCompare(b.pessoa,"pt-BR"));
+  h += `<div class="toolbar"><h2 class="sec-title"><span class="chip"></span>Consultoras</h2>
+    <div class="seg" role="group" aria-label="Ordenar">${[["pct","Maior %"],["rej","Mais rejeitados"],["nome","Nome"]].map(([v,n])=>`<button data-ord="${v}" aria-pressed="${ordem===v}">${n}</button>`).join("")}</div></div>
+    <div class="grid-p">${ps.map(cardPessoa).join("")}</div>${legenda}</div></main>`;
+  app.innerHTML = h;
+  ligar();
+}
+
+function ligar(){
+  app.querySelectorAll("[data-aba]").forEach(b=>b.onclick=()=>{aba=b.dataset.aba;render();});
+  app.querySelectorAll("[data-rj]").forEach(tr=>{const t=()=>{rjAberto = rjAberto===tr.dataset.rj?null:tr.dataset.rj; render();}; tr.onclick=t; tr.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();t();}};});
+  app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{lojaSel=+b.dataset.i;render();});
+  app.querySelectorAll("[data-ord]").forEach(b=>b.onclick=()=>{ordem=b.dataset.ord;render();});
+}
+
+function render(){
+  if(!sessao) return telaLogin();
+  if(sessao.tipo==="consultora") telaConsultora(); else telaGestao();
+  document.getElementById("sair").onclick = ()=>{ sessao=null; app.dataset.loja=""; telaLogin(); window.scrollTo(0,0); };
+}
+document.addEventListener("contextmenu", e => { if(!e.target.closest("input")) e.preventDefault(); });
+document.addEventListener("copy", e => { if(!e.target.closest || !e.target.closest("input")) e.preventDefault(); });
+render();
+})();
+</script>
+
+</body>
+</html>
