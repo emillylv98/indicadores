@@ -131,6 +131,10 @@ main .inner{display:flex;flex-direction:column;gap:18px}
 .olist{display:flex;flex-direction:column;margin-top:4px;max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
 .olist div{display:grid;grid-template-columns:auto 1fr auto;white-space:nowrap;gap:10px;align-items:baseline;padding:8px 10px;border-bottom:1px solid var(--line);font-size:.84rem;font-variant-numeric:tabular-nums}
 .olist div:last-child{border-bottom:0}
+.olist .cli{grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;white-space:normal;font-size:.8rem}
+.olist .cli span:first-child{font-weight:600}
+.olist .cli a{color:var(--l1);text-underline-offset:2px}
+.olist .cli a.zap{color:var(--good);font-weight:600}
 .olist b{font-family:var(--f-display)}
 tr.rjrow{cursor:pointer} tr.rjrow:hover td{background:var(--bg)}
 .falta{border-radius:12px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:2px;font-size:.82rem}
@@ -257,7 +261,15 @@ const tabelas = canais => `<details><summary>Ver números completos</summary><di
 const legenda = `<p class="legenda"><span><i style="background:var(--l1)"></i>realizado</span><span><i style="background:var(--l3);opacity:.7"></i>projeção do mês</span><span><span class="pill ok">100%+</span> meta</span><span><span class="pill med">85–99%</span> perto</span><span><span class="pill baixo">&lt;85%</span> atenção</span></p>`;
 
 const icX = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
-const listaOrc = orcs => !orcs||!orcs.length ? "" : `<div class="olist">${orcs.map(o=>`<div><b>Nº ${esc(o.nr)}</b><span class="muted">${esc(o.data)} · ${o.itens} ${o.itens>1?"fórmulas":"fórmula"}</span><span>R$ ${brl(o.valor)}</span></div>`).join("")}</div>`;
+const cliOrc = o => {
+  if(!o.cliente) return "";
+  const d = (o.tel||"").replace(/\D/g,"");
+  const w = d.length===10 && /[6-9]/.test(d[2]) ? d.slice(0,2)+"9"+d.slice(2) : d;
+  const zap = w.length===11 ? `<a class="zap" href="https://wa.me/55${w}" target="_blank" rel="noopener">WhatsApp</a>` : "";
+  const tel = d ? `<a href="tel:+55${d}">${esc(o.tel)}</a>` : `<span class="muted">sem telefone</span>`;
+  return `<p class="cli"><span>${esc(o.cliente)}</span>${tel}${zap}</p>`;
+};
+const listaOrc = orcs => !orcs||!orcs.length ? "" : `<div class="olist">${orcs.map(o=>`<div><b>Nº ${esc(o.nr)}</b><span class="muted">${esc(o.data)} · ${o.itens} ${o.itens>1?"fórmulas":"fórmula"}</span><span>R$ ${brl(o.valor)}</span>${cliOrc(o)}</div>`).join("")}</div>`;
 
 function blocoRej(rej, titulo){
   if(!rej) return "";
