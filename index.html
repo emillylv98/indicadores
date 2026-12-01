@@ -79,6 +79,43 @@ main .inner{display:flex;flex-direction:column;gap:18px}
 .sec-title .chip{width:12px;height:12px;border-radius:4px;background:var(--l2)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
 
+/* destaque meta / realizado / projeção */
+.destaque{display:flex;flex-direction:column;gap:12px}
+.dq-h{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.dq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dq div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dq span{font-size:.78rem;color:var(--muted)}
+.dq b{font-family:var(--f-display);font-size:clamp(1.05rem,4.6vw,1.5rem);line-height:1.1;white-space:nowrap;letter-spacing:-.02em}
+.dq-real b{color:var(--l1)}
+:root[data-theme="dark"] .dq-real b{color:inherit}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dq-real b{color:inherit}}
+.dq-bar{position:relative;height:10px;border-radius:99px;background:var(--track);overflow:hidden}
+.dq-bar i{position:absolute;inset:0 auto 0 0;border-radius:99px}
+.dq-bar .pr{background:var(--l3);opacity:.6}
+.dq-bar .re{background:var(--l1)}
+
+/* análises */
+.an{display:flex;flex-direction:column;gap:14px}
+.graf{width:100%;height:auto;display:block}
+.graf .gx{font-size:11px;fill:var(--muted);font-family:var(--f-body)}
+.graf .gm:hover path{filter:brightness(1.08)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
+.kpis div{display:flex;flex-direction:column;gap:2px}
+.kpis span{font-size:.78rem;color:var(--muted)}
+.kpis b{font-family:var(--f-display);font-size:1.3rem;line-height:1.15}
+.kpis small{font-size:.76rem;color:var(--muted)}
+.an p{margin:0}
+.lead{font-size:1rem}
+.up{color:var(--good)} .down{color:var(--bad)}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.h3{font-size:.9rem;font-weight:600;margin-bottom:6px}
+.mov{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.85rem}
+.mov li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.acoes{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:.9rem}
+.nota{font-size:.76rem}
+.abas.a4{display:grid;grid-template-columns:1fr 1fr}
+@media (min-width:560px){.abas.a4{grid-template-columns:repeat(4,1fr)}}
+
 /* PDV | WEB lado a lado */
 .canais{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .canal{display:flex;flex-direction:column;gap:14px;border-color:color-mix(in srgb,var(--l1) 35%,var(--line))}
@@ -319,7 +356,7 @@ function telaLogin(msg){
   });
 }
 
-const abasHtml = () => `<div class="abas" role="group" aria-label="Tela">${[["vendas","Vendas"],["rej","Rejeitados"],["nr","Não recebidas"]].map(([v,n])=>`<button data-aba="${v}" aria-pressed="${aba===v}">${n}</button>`).join("")}</div>`;
+const abasHtml = () => `<div class="abas${sessao.tipo!=="consultora"?" a4":""}" role="group" aria-label="Tela">${[["vendas","Vendas"],["rej","Rejeitados"],["nr","Não recebidas"],...(sessao.tipo!=="consultora"?[["an","Análises"]]:[])].map(([v,n])=>`<button data-aba="${v}" aria-pressed="${aba===v}">${n}</button>`).join("")}</div>`;
 
 let rjAberto = null;
 function linhasRej(lista){
@@ -366,11 +403,19 @@ function telaConsultora(){
   for(const L of lojas){
     h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">`;
     if(lojas.length>1) h += `<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`;
-    h += `<div class="canais">${L.canais.map(cartaoCanal).join("")}</div>`;
+    h += destaque(L.canais) + `<div class="canais">${L.canais.map(cartaoCanal).join("")}</div>`;
     h += tabelas(L.canais) + `</section>`;
   }
   h += legenda + `<p class="muted" style="font-size:.8rem;margin:0">Projeção = quanto você fecha o mês se mantiver o ritmo de hoje. % = projeção ÷ meta.</p></div></main>`;
   app.innerHTML = h; ligar();
+}
+
+function destaque(canais){
+  const soma = f => canais.reduce((s,c)=>s+(c[f].tot||0),0);
+  const m = soma("meta"), r = soma("real"), pr = soma("proj"), v = m? pr/m : null;
+  return `<div class="card destaque"><div class="dq-h"><span>Seu mês até agora</span><span class="pill ${classe(v)}">${pct(v)}</span></div>
+    <div class="dq num"><div><span>Meta</span><b>R$ ${k(m)}</b></div><div class="dq-real"><span>Realizado</span><b>R$ ${k(r)}</b></div><div><span>Projeção</span><b style="color:${cor(v)}">R$ ${k(pr)}</b></div></div>
+    <div class="dq-bar" aria-hidden="true"><i class="pr" style="width:${Math.min(100,m?pr/m*100:0)}%"></i><i class="re" style="width:${Math.min(100,m?r/m*100:0)}%"></i></div></div>`;
 }
 
 function totalPessoa(p){
@@ -397,6 +442,7 @@ function telaGestao(){
   DIAS_REST = Math.max(0, L.diasUteis - L.diasRealizados);
   h += abasHtml();
   if(aba==="nr"){ app.innerHTML = h + blocoNR((sessao.pend&&sessao.pend.itens)||[], true) + `</div></main>`; ligar(); return; }
+  if(aba==="an"){ app.innerHTML = h + telaAnalises(L) + `</div></main>`; ligar(); return; }
   if(aba==="rej"){
     const per = (L.pessoas.find(p=>p.rej&&p.rej.periodo)||{rej:{}}).rej.periodo;
     const lin = [];
@@ -427,6 +473,93 @@ function telaGestao(){
     <div class="grid-p">${ps.map(cardPessoa).join("")}</div>${legenda}</div></main>`;
   app.innerHTML = h;
   ligar();
+}
+
+/* ---------- Análises (gestores) ---------- */
+const NOMECAT = {man:"Manipulado",mp:"Marca própria",rev:"Revenda",ter:"Terceiros"};
+const valMes = m => m.atual && m.diasRealizados < m.diasUteis ? m.proj : m.real;   // mês em andamento usa a projeção
+const pctMes = m => m.meta.tot ? valMes(m).tot/m.meta.tot : null;
+const taxaRej = m => { const e=(m.orc||[]).reduce((s,o)=>s+o.efet,0), r=(m.orc||[]).reduce((s,o)=>s+o.rej,0); return e? r/e : null; };
+const sinal = v => (v>0?"+":"") + pct(v);
+const kR = v => (v<0?"−":"") + "R$ " + k(Math.abs(v));
+
+function grafMeses(H){
+  const W=360, Hh=170, padL=4, padB=22, padT=10, n=H.length, slot=(W-padL*2)/n, bw=Math.min(34, slot*.56);
+  const max = Math.max(...H.map(m=>Math.max(valMes(m).tot, m.meta.tot)))*1.08 || 1;
+  const y = v => padT + (Hh-padT-padB)*(1 - v/max);
+  let g = `<line x1="${padL}" x2="${W-padL}" y1="${Hh-padB}" y2="${Hh-padB}" stroke="var(--line)"/>`;
+  H.forEach((m,i)=>{
+    const cx = padL + slot*i + slot/2, v = valMes(m).tot, p = pctMes(m), emAnd = m.atual && m.diasRealizados < m.diasUteis;
+    const top = y(v), hb = Hh-padB-top;
+    g += `<g class="gm"><title>${m.mes}: ${emAnd?"projeção":"realizado"} R$ ${brl(v)} · meta R$ ${brl(m.meta.tot)} · ${pct(p)}</title>
+      <rect x="${cx-slot/2}" y="${padT}" width="${slot}" height="${Hh-padT-padB}" fill="transparent"/>
+      <path d="M${cx-bw/2},${Hh-padB} V${top+4} q0,-4 4,-4 h${bw-8} q4,0 4,4 V${Hh-padB} Z" fill="${p>=1?"var(--l1)":"color-mix(in srgb,var(--l1) 45%,var(--surface))"}" ${emAnd?'stroke="var(--l1)" stroke-dasharray="3 3"':''}/>
+      <line x1="${cx-bw/2-5}" x2="${cx+bw/2+5}" y1="${y(m.meta.tot)}" y2="${y(m.meta.tot)}" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
+      <text x="${cx}" y="${Hh-8}" text-anchor="middle" class="gx">${m.mes}</text></g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${Hh}" class="graf" role="img" aria-label="Realizado e meta por mês">${g}</svg>
+    <p class="legenda"><span><i style="background:var(--l1)"></i>bateu a meta</span><span><i style="background:color-mix(in srgb,var(--l1) 45%,var(--surface))"></i>abaixo da meta</span><span><i style="background:var(--ink);height:2px"></i>meta</span></p>`;
+}
+
+function telaAnalises(L){
+  const H = L.hist||[];
+  if(H.length<2) return `<div class="card vazio">Ainda não há meses anteriores suficientes para analisar esta loja.</div>`;
+  const A = H[H.length-1], P = H[H.length-2], emAnd = A.diasRealizados < A.diasUteis;
+  const vA = valMes(A), vP = P.real;
+  // descritiva
+  const fech = H.filter(m=>!(m.atual&&emAnd));
+  const acR = fech.reduce((s,m)=>s+m.real.tot,0), acM = fech.reduce((s,m)=>s+m.meta.tot,0);
+  const bateu = fech.filter(m=>m.meta.tot && m.real.tot>=m.meta.tot).length;
+  const melhor = fech.reduce((a,b)=>pctMes(b)>pctMes(a)?b:a), pior = fech.reduce((a,b)=>pctMes(b)<pctMes(a)?b:a);
+  const media = acR/(fech.length||1);
+  const tabela = `<details><summary>Ver tabela mês a mês</summary><div class="tbl-wrap"><table><thead><tr><th>Mês</th><th>Meta</th><th>Realizado</th><th>%</th><th>Rejeição</th></tr></thead><tbody>${H.map(m=>`<tr><td>${m.mes}${m.atual&&emAnd?"*":""}</td><td>${k(m.meta.tot)}</td><td>${k(valMes(m).tot)}</td><td><span class="pill ${classe(pctMes(m))}">${pct(pctMes(m))}</span></td><td>${pct(taxaRej(m))}</td></tr>`).join("")}</tbody></table></div>${emAnd?`<p class="muted" style="font-size:.78rem;margin:6px 0 0">* mês em andamento: valor projetado.</p>`:""}</details>`;
+  let h = `<h2 class="sec-title"><span class="chip"></span>O que aconteceu</h2>
+  <div class="card an">${grafMeses(H)}
+    <div class="kpis num"><div><span>Acumulado no ano</span><b>R$ ${k(acR)}</b><small>${pct(acM?acR/acM:null)} da meta de ${k(acM)}</small></div>
+    <div><span>Meses com meta batida</span><b>${bateu} de ${fech.length}</b><small>média de R$ ${k(media)} por mês</small></div>
+    <div><span>Melhor mês</span><b>${melhor.mes}</b><small>${pct(pctMes(melhor))} da meta</small></div>
+    <div><span>Pior mês</span><b>${pior.mes}</b><small>${pct(pctMes(pior))} da meta</small></div></div>${tabela}</div>`;
+  // diagnóstica
+  const varTot = vP.tot ? vA.tot/vP.tot-1 : null;
+  const cats = Object.keys(NOMECAT).filter(c=>(vA[c]||0)||(vP[c]||0)).map(c=>({c, d:(vA[c]||0)-(vP[c]||0), gap:(A.meta[c]||0)-(vA[c]||0), p: A.meta[c]? vA[c]/A.meta[c]:null}));
+  const tA = taxaRej(A), tMed = (()=>{const xs=fech.map(taxaRej).filter(x=>x!=null);return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;})();
+  const pp = {}; P.pessoas.forEach(x=>pp[x.pessoa]=x.meta?x.real/x.meta:null);
+  const mov = A.pessoas.filter(x=>x.pessoa!=="Outros"&&x.meta&&pp[x.pessoa]!=null).map(x=>({n:x.pessoa, a:(emAnd?x.proj:x.real)/x.meta, d:(emAnd?x.proj:x.real)/x.meta-pp[x.pessoa]})).sort((a,b)=>b.d-a.d);
+  const linMov = arr => arr.map(x=>`<li><b>${esc(x.n)}</b> <span class="pill ${classe(x.a)}">${pct(x.a)}</span> <span class="${x.d>=0?"up":"down"} num">${x.d>=0?"+":"−"}${pct(Math.abs(x.d)).replace("%"," p.p.")}</span></li>`).join("");
+  h += `<h2 class="sec-title"><span class="chip"></span>Por que aconteceu</h2>
+  <div class="card an"><p class="lead">${A.mes}${emAnd?" (projeção)":""} ${varTot==null?"":varTot>=0?`está <b class="up">${sinal(varTot)}</b> acima`:`está <b class="down">${pct(Math.abs(varTot))}</b> abaixo`} de ${P.mes}: ${kR(vA.tot-vP.tot)} no total.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>Categoria</th><th>vs ${P.mes}</th><th>% da meta</th><th>Falta</th></tr></thead><tbody>${cats.map(x=>`<tr><td>${NOMECAT[x.c]}</td><td class="${x.d>=0?"up":"down"}">${kR(x.d)}</td><td><span class="pill ${classe(x.p)}">${pct(x.p)}</span></td><td>${x.gap>0?k(x.gap):"–"}</td></tr>`).join("")}</tbody></table></div>
+    ${tA!=null?`<p>Rejeição de orçamentos: <b>${pct(tA)}</b> em ${A.mes}, contra média de <b>${pct(tMed)}</b> no ano${tMed!=null?(tA>tMed+.01?` <span class="down">(pior que o normal)</span>`:tA<tMed-.01?` <span class="up">(melhor que o normal)</span>`:" (dentro do normal)"):""}.</p>`:""}
+    ${mov.length?`<div class="cols2"><div><h3 class="h3">Mais subiram vs ${P.mes}</h3><ul class="mov">${linMov(mov.slice(0,3).filter(x=>x.d>0))||"<li class='muted'>Ninguém subiu</li>"}</ul></div><div><h3 class="h3">Mais caíram vs ${P.mes}</h3><ul class="mov">${linMov(mov.slice(-3).reverse().filter(x=>x.d<0))||"<li class='muted'>Ninguém caiu</li>"}</ul></div></div>`:""}</div>`;
+  // preditiva
+  const ult = fech.slice(-3), mediaDia = ult.reduce((s,m)=>s+m.real.tot/(m.diasUteis||1),0)/(ult.length||1);
+  const ys = fech.slice(-6).map(m=>m.real.tot), nn=ys.length, xm=(nn-1)/2, ym=ys.reduce((a,b)=>a+b,0)/(nn||1);
+  const slope = nn>1 ? ys.reduce((s,v,i)=>s+(i-xm)*(v-ym),0)/ys.reduce((s,v,i)=>s+(i-xm)**2,0) : 0;
+  const tend = ym? slope/ym : 0;
+  const dias = A.diasUteis||22, estProx = mediaDia*dias, metaRef = A.meta.tot;
+  h += `<h2 class="sec-title"><span class="chip"></span>O que deve acontecer</h2>
+  <div class="card an"><div class="kpis num">
+    ${emAnd?`<div><span>Fechamento de ${A.mes}</span><b>R$ ${k(A.proj.tot)}</b><small>${pct(pctMes(A))} da meta, se o ritmo continuar</small></div>`:""}
+    <div><span>Próximo mês, no ritmo atual</span><b>R$ ${k(estProx)}</b><small>média de R$ ${k(mediaDia)} por dia útil nos últimos ${ult.length} meses</small></div>
+    <div><span>Tendência dos últimos ${nn} meses</span><b class="${tend>=0?"up":"down"}">${tend>=0?"+":"−"}${pct(Math.abs(tend))} ao mês</b><small>${Math.abs(tend)<.01?"estável":tend>0?"vendas subindo":"vendas caindo"}</small></div>
+    <div><span>Comparado à meta atual</span><b>${pct(metaRef?estProx/metaRef:null)}</b><small>${estProx>=metaRef?"no ritmo atual, bate a meta":`faltariam R$ ${k(metaRef-estProx)} (${k((metaRef-estProx)/dias)} por dia útil)`}</small></div></div>
+    <p class="muted nota">Estimativa simples pela média dos últimos meses. Feriados, campanhas e mudanças de equipe alteram o resultado.</p></div>`;
+  // prescritiva
+  const acoes = [];
+  const gaps = cats.filter(x=>x.gap>0).sort((a,b)=>b.gap-a.gap);
+  if(gaps.length){ const g=gaps[0]; acoes.push(`<b>Foco em ${NOMECAT[g.c].toLowerCase()}:</b> é a categoria mais longe da meta (${pct(g.p)}), faltam R$ ${k(g.gap)}${emAnd&&DIAS_REST>0?`, cerca de R$ ${k(g.gap/DIAS_REST)} por dia útil`:""}.`); }
+  const abaixo2 = A.pessoas.filter(x=>x.pessoa!=="Outros"&&x.meta&&(emAnd?x.proj:x.real)/x.meta<.85&&pp[x.pessoa]!=null&&pp[x.pessoa]<.85).map(x=>x.pessoa);
+  if(abaixo2.length) acoes.push(`<b>Acompanhamento individual:</b> ${abaixo2.map(esc).join(", ")} ${abaixo2.length>1?"ficaram":"ficou"} abaixo de 85% em ${P.mes} e ${A.mes}. Vale uma conversa com metas por dia e acompanhamento semanal.`);
+  const rejPes = L.pessoas.filter(p=>p.rej&&p.rej.efet>=10).map(p=>({n:p.pessoa, t:p.rej.rej/p.rej.efet, r:p.rej.rej})).sort((a,b)=>b.t-a.t);
+  if(tA!=null && tMed!=null && tA>tMed+.01) acoes.push(`<b>Recuperar orçamentos:</b> a rejeição está acima do normal. Peça para cada consultora ligar para os clientes dos orçamentos rejeitados, que estão com telefone na aba Rejeitados.`);
+  else if(rejPes.length) acoes.push(`<b>Recuperar orçamentos:</b> a maior rejeição da semana é de ${esc(rejPes[0].n)} (${pct(rejPes[0].t)}, ${rejPes[0].r} orçamentos). Os clientes e telefones estão na aba Rejeitados.`);
+  const mp = cats.find(x=>x.c==="mp"); if(mp && mp.p!=null && mp.p<.85) acoes.push(`<b>Marca própria:</b> está em ${pct(mp.p)} da meta. Combine com a equipe oferecer um item de marca própria em cada atendimento.`);
+  if(mov.length && mov[0].a>=1) acoes.push(`<b>Referência da equipe:</b> ${esc(mov[0].n)} foi quem mais cresceu e está em ${pct(mov[0].a)}. Peça que compartilhe como aborda os clientes com quem está abaixo.`);
+  if(!emAnd) acoes.push(`<b>Próximo mês:</b> no ritmo atual a loja fecha em ${pct(metaRef?estProx/metaRef:null)} de uma meta igual à de ${A.mes}. ${estProx<metaRef?`Para bater, a equipe precisa vender cerca de R$ ${k((metaRef-estProx)/dias)} a mais por dia útil.`:"Mantenha o ritmo."}`);
+  h += `<h2 class="sec-title"><span class="chip"></span>O que fazer</h2>
+  <div class="card an"><ol class="acoes">${acoes.map(a=>`<li>${a}</li>`).join("")||"<li>Tudo dentro do esperado.</li>"}</ol>
+  <p class="muted nota">Sugestões automáticas a partir dos números. Use como ponto de partida, não como regra.</p></div>`;
+  return h;
 }
 
 function ligar(){
