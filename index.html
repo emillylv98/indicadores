@@ -369,6 +369,11 @@ const tabRej = (corpo) => `<div class="tbl-wrap"><table class="rjt"><thead><tr><
 const marcado = r => { try{ return localStorage.getItem("nr:"+r)==="1"; }catch(e){ return false; } };
 function blocoNR(itens, porVend){
   if(!sessao.pend || !itens.length) return `<div class="card vazio">${sessao.pend?"Nenhuma venda pendente de passar no caixa. Tudo em dia.":"Ainda sem o relatório de vendas não recebidas."}</div>`;
+  const linha = x => `<label class="nr ${marcado(x.req)?"feito":""}"><input type="checkbox" data-nr="${esc(x.req)}" ${marcado(x.req)?"checked":""}><div class="who"><b>Nº ${esc(x.req)}${porVend?` · ${esc(x.filial)}`:""}</b><span>${esc(x.data)} · ${esc(x.cliente)}</span></div><span class="num">R$ ${brl(x.valor)}</span></label>`;
+  // destaque: vendas não recebidas do dia anterior ao relatório (ex.: relatório até 10/12 → 10/12/26)
+  const ontem = sessao.pend.ate ? sessao.pend.ate.slice(0,6) + sessao.pend.ate.slice(8) : "";
+  const dest = itens.filter(x => x.data === ontem);
+  const hd = dest.length ? `<div class="card" style="border-color:var(--warn);background:var(--warn-bg);display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Do dia anterior (${esc(ontem)})</span></div><div class="tend"><b class="num" style="font-size:1.6rem">${dest.length}</b><span class="muted">${dest.length>1?"vendas":"venda"} · R$ ${brl(dest.reduce((s,x)=>s+x.valor,0))}</span></div>${dest.map(linha).join("")}</div>` : "";
   const grupos = {};
   for(const x of itens){ const g = porVend ? x.vend : x.filial; (grupos[g] = grupos[g]||[]).push(x); }
   const nomes = Object.keys(grupos).sort((a,b)=>grupos[b].length-grupos[a].length);
@@ -380,9 +385,9 @@ function blocoNR(itens, porVend){
     const l = grupos[g].sort((a,b)=>a.data.split("/").reverse().join("").localeCompare(b.data.split("/").reverse().join("")));
     const sub = porVend ? (()=>{const c={};l.forEach(x=>c[x.filial]=(c[x.filial]||0)+1);return Object.entries(c).map(([f,n])=>`${n} ${f}`).join(" · ");})() : "";
     h += `<details class="card nrg" ${porVend?"":"open"}><summary class="nrg-h"><span>${esc(g)} (${l.length})</span><span class="num">R$ ${brl(l.reduce((s,x)=>s+x.valor,0))}</span></summary>${sub?`<span class="muted" style="font-size:.78rem">${esc(sub)}</span>`:""}
-      ${l.map(x=>`<label class="nr ${marcado(x.req)?"feito":""}"><input type="checkbox" data-nr="${esc(x.req)}" ${marcado(x.req)?"checked":""}><div class="who"><b>Nº ${esc(x.req)}${porVend?` · ${esc(x.filial)}`:""}</b><span>${esc(x.data)} · ${esc(x.cliente)}</span></div><span class="num">R$ ${brl(x.valor)}</span></label>`).join("")}</details>`;
+      ${l.map(linha).join("")}</details>`;
   }
-  return h;
+  return hd + h;
 }
 
 function telaConsultora(){
