@@ -336,22 +336,37 @@ const listaOrc = orcs => {
 // progresso da própria consultora: compara as duas últimas semanas fechadas (reforço positivo, sem comparar com colegas)
 const motivacao = rej => {
   if(!rej || !rej.lista) return "";
-  const fp = (rej.periodo||"").match(/(\d\d)\/(\d\d)$/);
-  const limite = fp ? new Date(ANO_REL, +fp[2]-1, +fp[1]).getTime() : Infinity;
-  const cont = {};
+  const pa = (sessao.atualizado||"").slice(0,10).split("/").map(Number);
+  if(pa.length<3 || !pa[2]) return "";
+  const ontem = new Date(pa[2], pa[1]-1, pa[0]-1); // último dia completo (o dia anterior ao acesso)
+  const chaveDia = d => String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");
+  const porDia = {}, porSem = {};
   for(const lst of Object.values(rej.lista)) for(const o of lst){
-    const s = semanaDe(o.data); const c = cont[s.chave] = cont[s.chave] || {rotulo:s.rotulo, fim:s.fim, n:0}; c.n++;
+    porDia[o.data] = (porDia[o.data]||0) + 1;
+    const sm = semanaDe(o.data); const c = porSem[sm.chave] = porSem[sm.chave] || {rotulo: sm.rotulo, fim: sm.fim, n: 0}; c.n++;
   }
-  const fech = Object.values(cont).filter(c=>c.fim<=limite).sort((a,b)=>b.fim-a.fim);
-  let msg;
-  if(fech.length < 2) msg = "Você está começando a acompanhar seus rejeitados. Na próxima semana completa, sua evolução aparece aqui.";
-  else {
-    const [a,b] = fech, dif = b.n - a.n;
-    msg = dif > 0 ? `Na semana ${a.rotulo} você teve ${a.n} rejeitados, ${dif} a menos que na semana anterior. Esse progresso é seu, e mostra que você está no caminho certo.`
-      : dif === 0 ? `Na semana ${a.rotulo} você teve ${a.n} rejeitados, o mesmo número da semana anterior. Escolha um orçamento por dia para revisar com calma.`
-      : `Na semana ${a.rotulo} foram ${a.n} rejeitados, ${-dif} a mais que na semana anterior. Comece pelos orçamentos de maior valor: cada um recuperado conta.`;
+  const f1 = x => x.toFixed(1).replace(".", ",");
+  // último dia de funcionamento (domingo não conta) e média dos 7 dias de funcionamento anteriores
+  const dia = new Date(ontem); while(dia.getDay()===0) dia.setDate(dia.getDate()-1);
+  const hoje = porDia[chaveDia(dia)] || 0;
+  const dias = []; const d0 = new Date(dia);
+  while(dias.length<7){ d0.setDate(d0.getDate()-1); if(d0.getDay()!==0) dias.push(chaveDia(d0)); }
+  const media = dias.reduce((t,k) => t + (porDia[k]||0), 0) / 7;
+  const quando = `No dia ${chaveDia(dia)}`;
+  let frase;
+  if(hoje===0 && media===0) frase = `${quando} não houve orçamentos rejeitados. Continue assim!`;
+  else if(hoje < media) frase = `${quando} você teve ${hoje} rejeitado${hoje===1?"":"s"}, abaixo da sua média diária de ${f1(media)} nos últimos 7 dias de funcionamento. Isso é progresso seu!`;
+  else if(hoje === media) frase = `${quando} você teve ${hoje}, no mesmo ritmo da sua média diária de ${f1(media)} dos últimos 7 dias de funcionamento.`;
+  else frase = `${quando} você teve ${hoje} rejeitados, acima da sua média diária de ${f1(media)}. Hoje é uma nova chance: comece pelos orçamentos de maior valor.`;
+  const fech = Object.values(porSem).filter(c => c.fim <= ontem.getTime()).sort((x,y) => y.fim - x.fim);
+  let semana = "";
+  if(fech.length >= 2){
+    const [a, b] = fech, dif = b.n - a.n;
+    semana = dif > 0 ? `Na semana ${a.rotulo} foram ${a.n} rejeitados, ${dif} a menos que na semana anterior.`
+      : dif === 0 ? `Na semana ${a.rotulo} foram ${a.n} rejeitados, o mesmo número da semana anterior.`
+      : `Na semana ${a.rotulo} foram ${a.n} rejeitados, ${-dif} a mais que na semana anterior.`;
   }
-  return `<div class="card motiv"><span class="motiv-h">Seu progresso</span><p>${msg}</p></div>`;
+  return `<div class="card motiv"><span class="motiv-h">Seu progresso</span><p>${frase}</p>${semana?`<p class="muted" style="font-size:.85rem;margin-top:6px">${semana}</p>`:""}</div>`;
 };
 
 function blocoRej(rej, titulo){
