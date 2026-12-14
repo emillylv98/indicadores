@@ -82,6 +82,7 @@ main .inner{display:flex;flex-direction:column;gap:18px}
 /* destaque meta / realizado / projeção */
 .destaque{display:flex;flex-direction:column;gap:12px}
 .dq-h{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.acoes{display:flex;gap:8px;align-items:center}
 .dia{display:flex;flex-direction:column;gap:10px;border-left:4px solid var(--l1)}
 .elogio{border:1px solid var(--line);border-radius:12px;padding:10px}
 .elogio p{margin:4px 0 8px}
@@ -228,6 +229,7 @@ tr.tot td{font-weight:700;border-bottom:0}
 const SAL_ID = "indicadores-v1:";
 const CATS = [["man","Manipulado"],["mp","Marca própria"],["rev","Revenda"],["ter","Terceiros"]];
 const app = document.getElementById("app");
+try{ const t0 = localStorage.getItem("tema"); document.documentElement.dataset.theme = t0 || "light"; }catch(e){ document.documentElement.dataset.theme = "light"; }
 let sessao = null, lojaSel = 0, ordem = "pct", aba = "vendas";
 
 const semAcento = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"");
@@ -359,10 +361,11 @@ function blocoRej(rej, titulo){
     return `<div class="orc-item"><span class="orc-lbl">${c||"Total"}</span><span class="big num">${v.rej}</span><small class="num">rejeitados de ${v.efet} feitos${t!=null?` · ${pct0(t)}`:""}</small>${t!=null?`<div class="rejbar"><i style="width:${Math.min(100,t*100)}%"></i></div>`:""}${rej.lista&&rej.lista[c]?`<details open><summary>Ver os números dos orçamentos (${rej.lista[c].length})</summary>${listaOrc(rej.lista[c])}</details>`:""}</div>`;}).join("")}</div></div>`;
 }
 
+const temaEscuro = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
 function header(L, extra){
   const d = L ? `<div class="mesbar"><span class="sub">${esc(cap(L.mes))} · ${brl(L.diasRealizados)} de ${brl(L.diasUteis)} dias úteis</span><div class="bar"><i style="width:${Math.min(100,(L.diasRealizados/L.diasUteis*100)||0)}%"></i></div></div>` : "";
   return `<header class="hdr pad"><div class="inner">
-    <div class="hdr-top"><div class="brand">${logo}<span>${L?esc(L.loja):"Indicadores"}</span></div><button class="sair" id="sair">Sair</button></div>
+    <div class="hdr-top"><div class="brand">${logo}<span>${L?esc(L.loja):"Indicadores"}</span></div><div class="acoes"><button class="sair" id="tema" aria-label="Alternar modo claro e escuro">${temaEscuro()?"Modo claro":"Modo escuro"}</button><button class="sair" id="sair">Sair</button></div></div>
     <div><h1>Olá, ${esc(sessao.nome.split(" ")[0])}</h1><span class="sub">Atualizado em ${esc(sessao.atualizado)}</span></div>
     ${d}${extra||""}</div></header>`;
 }
@@ -631,6 +634,7 @@ function telaAnalises(L){
 }
 
 function ligar(){
+  const bt = app.querySelector("#tema"); if(bt) bt.onclick = () => { const v = temaEscuro() ? "light" : "dark"; document.documentElement.dataset.theme = v; try{ localStorage.setItem("tema", v); }catch(e){} render(); };
   app.querySelectorAll("[data-copia]").forEach(b=>b.onclick=()=>{ copiar(copiasDia[+b.dataset.copia]); b.textContent="Copiado!"; });
   app.querySelectorAll("[data-nr]").forEach(cb=>cb.onchange=()=>{ try{ cb.checked?localStorage.setItem("nr:"+cb.dataset.nr,"1"):localStorage.removeItem("nr:"+cb.dataset.nr); }catch(e){} cb.closest(".nr").classList.toggle("feito", cb.checked); });
   app.querySelectorAll("[data-aba]").forEach(b=>b.onclick=()=>{aba=b.dataset.aba;render();});
