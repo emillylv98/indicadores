@@ -452,6 +452,17 @@ function blocoNR(itens, porVend){
   return hd + h;
 }
 
+const meuDiaHtml = () => {
+  const md = sessao.meu_dia; if(!md) return "";
+  const real = sessao.lojas.reduce((t,L)=>t + L.canais.reduce((u,c)=>u + (c.real.tot||0), 0), 0);
+  const dias = (sessao.lojas[0]||{}).diasRealizados || 0;
+  const media = dias ? real/dias : 0;
+  const dia = (md.periodo||"").split(" ")[0];
+  const cmp = !media ? "" : md.valor >= media
+    ? ` Foi acima da sua média diária de R$ ${brl(media)}. Parabéns!`
+    : ` Sua média diária no mês é R$ ${brl(media)}. Amanhã é uma nova chance de chegar lá.`;
+  return `<div class="card motiv"><span class="motiv-h">Seu dia · ${esc(dia)}</span><p>Você vendeu R$ ${brl(md.valor)} em ${md.qtd} ${md.qtd>1?"vendas":"venda"}.${cmp}</p></div>`;
+};
 function telaConsultora(){
   const lojas = sessao.lojas;
   const L0 = lojas[0];
@@ -462,7 +473,7 @@ function telaConsultora(){
   const tabsCons = lojas.length>1 ? `<div class="tabs" role="group" aria-label="Loja">${lojas.map((x,i)=>`<button class="tab" data-i="${i}" data-loja="${esc(x.slug)}" aria-pressed="${i===idxL}"><span class="dot"></span>${esc(x.loja)}</button>`).join("")}</div>` : "";
   let h = header(visiveis[0] || L0, tabsCons);
   DIAS_REST = L0 ? Math.max(0, L0.diasUteis - L0.diasRealizados) : 0;
-  h += `<main class="pad"><div class="inner">` + abasHtml();
+  h += `<main class="pad"><div class="inner">` + abasHtml() + (aba==="vendas" ? meuDiaHtml() : "");
   if(aba==="nr"){ app.innerHTML = h + blocoNR((sessao.pend&&sessao.pend.itens)||[], false) + `</div></main>`; ligar(); return; }
   if(aba==="rej"){
     let tem = false;
