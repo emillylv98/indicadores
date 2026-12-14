@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0e5f63"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Indicadores"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
 <body>
 <title>Indicadores de Vendas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -440,16 +440,20 @@ function telaConsultora(){
   app.dataset.loja = L0 ? L0.slug : "";
   let h = header(L0);
   DIAS_REST = L0 ? Math.max(0, L0.diasUteis - L0.diasRealizados) : 0;
-  h += `<main class="pad"><div class="inner">` + abasHtml();
+  // com mais de uma loja (ex.: Matriz e Teotônio), uma aba por loja
+  const idxL = Math.min(lojaSel, Math.max(0, lojas.length-1));
+  const visiveis = lojas.length>1 ? [lojas[idxL]] : lojas;
+  const tabsCons = lojas.length>1 ? `<div class="tabs" role="group" aria-label="Loja">${lojas.map((x,i)=>`<button class="tab" data-i="${i}" data-loja="${esc(x.slug)}" aria-pressed="${i===idxL}"><span class="dot"></span>${esc(x.loja)}</button>`).join("")}</div>` : "";
+  h += `<main class="pad"><div class="inner">` + abasHtml() + tabsCons;
   if(aba==="nr"){ app.innerHTML = h + blocoNR((sessao.pend&&sessao.pend.itens)||[], false) + `</div></main>`; ligar(); return; }
   if(aba==="rej"){
     let tem = false;
-    for(const L of lojas){ if(L.rej){ tem = true; h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">${lojas.length>1?`<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`:""}${motivacao(L.rej)}${blocoRej(L.rej, "Seus orçamentos rejeitados")}</section>`; } }
+    for(const L of visiveis){ if(L.rej){ tem = true; h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">${lojas.length>1?`<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`:""}${motivacao(L.rej)}${blocoRej(L.rej, "Seus orçamentos rejeitados")}</section>`; } }
     if(!tem) h += `<div class="card vazio">Ainda não há orçamentos rejeitados registrados para você.</div>`;
     app.innerHTML = h + `</div></main>`; ligar(); return;
   }
   if(!lojas.length) h += `<div class="card vazio">Ainda não há números para você neste mês.</div>`;
-  for(const L of lojas){
+  for(const L of visiveis){
     h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">`;
     if(lojas.length>1) h += `<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`;
     h += destaque(L.canais) + `<div class="canais">${L.canais.map(cartaoCanal).join("")}</div>`;
