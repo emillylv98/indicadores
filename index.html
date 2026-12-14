@@ -82,6 +82,15 @@ main .inner{display:flex;flex-direction:column;gap:18px}
 /* destaque meta / realizado / projeção */
 .destaque{display:flex;flex-direction:column;gap:12px}
 .dq-h{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.dia{display:flex;flex-direction:column;gap:10px;border-left:4px solid var(--l1)}
+.elogio{border:1px solid var(--line);border-radius:12px;padding:10px}
+.elogio p{margin:4px 0 8px}
+.copia{font:inherit;font-size:.85rem;padding:6px 12px;border-radius:999px;border:1px solid var(--l1);background:transparent;color:var(--l1);cursor:pointer}
+.semana{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface);margin-bottom:10px;border-left:5px solid var(--l1)}
+.semana>summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;color:var(--ink);list-style:none;padding:4px 0}
+.motiv{border-left:4px solid var(--good);background:var(--good-bg)}
+.motiv-h{font-weight:700;color:var(--good)}
+.motiv p{margin:4px 0 0}
 .dq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .dq div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .dq span{font-size:.78rem;color:var(--muted)}
@@ -298,15 +307,50 @@ const tabelas = canais => `<details><summary>Ver números completos</summary><di
 const legenda = `<p class="legenda"><span><i style="background:var(--l1)"></i>realizado</span><span><i style="background:var(--l3);opacity:.7"></i>projeção do mês</span><span><span class="pill ok">100%+</span> meta</span><span><span class="pill med">85–99%</span> perto</span><span><span class="pill baixo">&lt;85%</span> atenção</span></p>`;
 
 const icX = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
+const ANO_REL = 2026;
+const semanaDe = ddmm => {
+  const [d,m] = ddmm.split("/").map(Number);
+  const dt = new Date(ANO_REL, m-1, d), dom = d - dt.getDay();
+  const ini = new Date(ANO_REL, m-1, dom), fim = new Date(ANO_REL, m-1, dom+6);
+  const f = x => String(x.getDate()).padStart(2,"0")+"/"+String(x.getMonth()+1).padStart(2,"0");
+  return {chave: ini.getTime(), fim: fim.getTime(), rotulo: `${f(ini)} a ${f(fim)}`};
+};
+const ordemData = s => s.split("/").reverse().join("");
 const cliOrc = o => {
   if(!o.cliente) return "";
-  const d = (o.tel||"").replace(/\D/g,"");
-  const w = d.length===10 && /[6-9]/.test(d[2]) ? d.slice(0,2)+"9"+d.slice(2) : d;
-  const zap = w.length===11 ? `<a class="zap" href="https://wa.me/55${w}" target="_blank" rel="noopener">WhatsApp</a>` : "";
-  const tel = d ? `<a href="tel:+55${d}">${esc(o.tel)}</a>` : `<span class="muted">sem telefone</span>`;
-  return `<p class="cli"><span>${esc(o.cliente)}</span>${tel}${zap}</p>`;
+  // só o primeiro nome e os 4 últimos dígitos do telefone (LGPD: dado mínimo necessário)
+  return `<p class="cli"><span>${esc(o.cliente)}</span>${o.tel?`<span class="muted">final do telefone: ${esc(o.tel)}</span>`:""}</p>`;
 };
-const listaOrc = orcs => !orcs||!orcs.length ? "" : `<div class="olist">${orcs.map(o=>`<div><b>Nº ${esc(o.nr)}</b><span class="muted">${esc(o.data)} · ${o.itens} ${o.itens>1?"fórmulas":"fórmula"}</span><span>R$ ${brl(o.valor)}</span>${cliOrc(o)}</div>`).join("")}</div>`;
+const listaOrc = orcs => {
+  if(!orcs||!orcs.length) return "";
+  const sem = {};
+  for(const o of orcs){ const s = semanaDe(o.data); (sem[s.chave] = sem[s.chave] || {rotulo:s.rotulo, itens:[]}).itens.push(o); }
+  return Object.keys(sem).sort((a,b)=>b-a).map(k => {
+    const s = sem[k]; s.itens.sort((a,b)=> ordemData(a.data) < ordemData(b.data) ? -1 : 1);
+    const tot = s.itens.reduce((t,o)=>t+o.valor,0);
+    return `<details class="semana" open><summary><span>Semana ${s.rotulo}</span><span class="muted">${s.itens.length} ${s.itens.length>1?"orçamentos":"orçamento"} · R$ ${brl(tot)}</span></summary><div class="olist">${s.itens.map(o=>`<div><b>Nº ${esc(o.nr)}</b><span class="muted">${esc(o.data)} · ${o.itens} ${o.itens>1?"fórmulas":"fórmula"}</span><span>R$ ${brl(o.valor)}</span>${cliOrc(o)}</div>`).join("")}</div></details>`;
+  }).join("");
+};
+// progresso da própria consultora: compara as duas últimas semanas fechadas (reforço positivo, sem comparar com colegas)
+const motivacao = rej => {
+  if(!rej || !rej.lista) return "";
+  const fp = (rej.periodo||"").match(/(\d\d)\/(\d\d)$/);
+  const limite = fp ? new Date(ANO_REL, +fp[2]-1, +fp[1]).getTime() : Infinity;
+  const cont = {};
+  for(const lst of Object.values(rej.lista)) for(const o of lst){
+    const s = semanaDe(o.data); const c = cont[s.chave] = cont[s.chave] || {rotulo:s.rotulo, fim:s.fim, n:0}; c.n++;
+  }
+  const fech = Object.values(cont).filter(c=>c.fim<=limite).sort((a,b)=>b.fim-a.fim);
+  let msg;
+  if(fech.length < 2) msg = "Você está começando a acompanhar seus rejeitados. Na próxima semana completa, sua evolução aparece aqui.";
+  else {
+    const [a,b] = fech, dif = b.n - a.n;
+    msg = dif > 0 ? `Na semana ${a.rotulo} você teve ${a.n} rejeitados, ${dif} a menos que na semana anterior. Esse progresso é seu, e mostra que você está no caminho certo.`
+      : dif === 0 ? `Na semana ${a.rotulo} você teve ${a.n} rejeitados, o mesmo número da semana anterior. Escolha um orçamento por dia para revisar com calma.`
+      : `Na semana ${a.rotulo} foram ${a.n} rejeitados, ${-dif} a mais que na semana anterior. Comece pelos orçamentos de maior valor: cada um recuperado conta.`;
+  }
+  return `<div class="card motiv"><span class="motiv-h">Seu progresso</span><p>${msg}</p></div>`;
+};
 
 function blocoRej(rej, titulo){
   if(!rej) return "";
@@ -373,7 +417,7 @@ function blocoNR(itens, porVend){
   // destaque: vendas não recebidas do dia anterior ao relatório (ex.: relatório até 10/12 → 10/12/26)
   const ontem = sessao.pend.ate ? sessao.pend.ate.slice(0,6) + sessao.pend.ate.slice(8) : "";
   const dest = itens.filter(x => x.data === ontem);
-  const hd = dest.length ? `<div class="card" style="border-color:var(--warn);background:var(--warn-bg);display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Do dia anterior (${esc(ontem)})</span></div><div class="tend"><b class="num" style="font-size:1.6rem">${dest.length}</b><span class="muted">${dest.length>1?"vendas":"venda"} · R$ ${brl(dest.reduce((s,x)=>s+x.valor,0))}</span></div>${dest.map(linha).join("")}</div>` : "";
+  const hd = `<div class="card" style="border-color:${dest.length?"var(--warn)":"var(--good)"};background:${dest.length?"var(--warn-bg)":"var(--good-bg)"};display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Vendas do último dia não baixadas${ontem?` · ${esc(ontem)}`:""}</span></div>${dest.length ? `<div class="tend"><b class="num" style="font-size:1.6rem">${dest.length}</b><span class="muted">${dest.length>1?"vendas":"venda"} · R$ ${brl(dest.reduce((t,x)=>t+x.valor,0))}</span></div>${dest.map(linha).join("")}` : `<span>Nenhuma venda do último dia ficou sem baixa. Parabéns, você está em dia!</span>`}</div>`;
   const grupos = {};
   for(const x of itens){ const g = porVend ? x.vend : x.filial; (grupos[g] = grupos[g]||[]).push(x); }
   const nomes = Object.keys(grupos).sort((a,b)=>grupos[b].length-grupos[a].length);
@@ -400,7 +444,7 @@ function telaConsultora(){
   if(aba==="nr"){ app.innerHTML = h + blocoNR((sessao.pend&&sessao.pend.itens)||[], false) + `</div></main>`; ligar(); return; }
   if(aba==="rej"){
     let tem = false;
-    for(const L of lojas){ if(L.rej){ tem = true; h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">${lojas.length>1?`<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`:""}${blocoRej(L.rej, "Seus orçamentos rejeitados")}</section>`; } }
+    for(const L of lojas){ if(L.rej){ tem = true; h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">${lojas.length>1?`<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`:""}${motivacao(L.rej)}${blocoRej(L.rej, "Seus orçamentos rejeitados")}</section>`; } }
     if(!tem) h += `<div class="card vazio">Ainda não há orçamentos rejeitados registrados para você.</div>`;
     app.innerHTML = h + `</div></main>`; ligar(); return;
   }
@@ -436,6 +480,20 @@ function cardPessoa(p){
   return `<div class="card pcard"><div class="pcard-h"><h3>${esc(p.pessoa)}</h3>${rej}</div><div class="mini">${mini}</div>${tabelas(p.canais)}</div>`;
 }
 
+let copiasDia = [];
+const copiar = t => { try { navigator.clipboard.writeText(t); } catch(e) {} };
+const destaqueDia = () => {
+  const d = sessao.dia; if(!d || !d.melhor) return "";
+  const m = d.melhor, qv = m.qtd>1?"vendas":"venda";
+  const el = [["Melhor do dia", `Parabéns, ${m.nome}! Você foi a melhor do dia, com R$ ${brl(m.valor)} em ${m.qtd} ${qv}. Seu jeito de atender fez a diferença. Continue assim!`]];
+  for(const a of d.alertas||[]){
+    if(a.tipo==="salto") el.push(["Fora do normal", `${a.nome}, você vendeu R$ ${brl(a.valor)} hoje, ${String(a.vezes).replace(".",",")} vezes a sua média diária. Isso é resultado do seu esforço. Conte para a equipe o que fez de diferente!`]);
+    else el.push(["Meta do mês batida", `${a.nome}, você bateu a meta do mês! Cada venda chegou até aqui com o seu cuidado. Obrigada pelo empenho!`]);
+  }
+  copiasDia = el.map(e=>e[1]);
+  return `<div class="card dia"><div class="canal-h"><span>Destaques do dia · ${esc(d.periodo)}</span></div>
+    ${el.map(([t,txt],i)=>`<div class="elogio"><span class="muted">${esc(t)}</span><p>${esc(txt)}</p><button class="copia" data-copia="${i}">Copiar elogio</button></div>`).join("")}</div>`;
+};
 function telaGestao(){
   const lojas = sessao.lojas;
   const L = lojas[lojaSel];
@@ -443,6 +501,7 @@ function telaGestao(){
   const tabs = lojas.length>1 ? `<div class="tabs" role="group" aria-label="Loja">${lojas.map((x,i)=>`<button class="tab" data-i="${i}" data-loja="${esc(x.slug)}" aria-pressed="${i===lojaSel}"><span class="dot"></span>${esc(x.loja)}</button>`).join("")}</div>` : "";
   let h = header(L, tabs);
   h += `<main class="pad"><div class="inner">`;
+  if(aba==="vendas" && sessao.dia) h += destaqueDia();
   if(!L){ app.innerHTML = h + `<div class="card vazio">Nenhuma loja liberada para este login.</div></div></main>`; ligar(); return; }
   DIAS_REST = Math.max(0, L.diasUteis - L.diasRealizados);
   h += abasHtml();
@@ -568,6 +627,7 @@ function telaAnalises(L){
 }
 
 function ligar(){
+  app.querySelectorAll("[data-copia]").forEach(b=>b.onclick=()=>{ copiar(copiasDia[+b.dataset.copia]); b.textContent="Copiado!"; });
   app.querySelectorAll("[data-nr]").forEach(cb=>cb.onchange=()=>{ try{ cb.checked?localStorage.setItem("nr:"+cb.dataset.nr,"1"):localStorage.removeItem("nr:"+cb.dataset.nr); }catch(e){} cb.closest(".nr").classList.toggle("feito", cb.checked); });
   app.querySelectorAll("[data-aba]").forEach(b=>b.onclick=()=>{aba=b.dataset.aba;render();});
   app.querySelectorAll("[data-rj]").forEach(tr=>{const t=()=>{rjAberto = rjAberto===tr.dataset.rj?null:tr.dataset.rj; render();}; tr.onclick=t; tr.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();t();}};});
