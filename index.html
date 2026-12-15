@@ -194,6 +194,7 @@ tr.rjrow{cursor:pointer} tr.rjrow:hover td{background:var(--bg)}
 .nr input{width:22px;height:22px;accent-color:var(--good);margin:0}
 .nr .who{display:flex;flex-direction:column;min-width:0}
 .nr .who span{color:var(--muted);font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nr .cort{font-style:normal;font-size:.72rem;font-weight:600;color:var(--warn,#9a5b00);margin-top:2px}
 .nr.feito{opacity:.55} .nr.feito b{text-decoration:line-through}
 .rejtag.nd{color:var(--muted);background:var(--track);font-weight:500}
 .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
@@ -521,7 +522,7 @@ function blocoNR(itens, porVend){
   const linha = x => { const j = !porVend && sbOk ? justDe(x.filial, x.req) : null;
     const just = !porVend && sbOk ? `<div class="just"><textarea rows="2" maxlength="500" data-jl="${esc(x.filial)}" data-jn="${esc(x.req)}" placeholder="Escreva a justificativa desta venda">${esc(j?j.justificativa:"")}</textarea><div class="jrow"><button class="jbtn" data-jsave="${esc(x.filial)}|${esc(x.req)}">Salvar</button><span class="jmsg muted"></span></div></div>` : "";
     const gest = porVend && sbOk ? (()=>{ const r = justs.find(j=>j.loja===x.filial && j.nr_venda===x.req); return r ? `<div class="just"><span class="muted" style="font-size:.8rem">Justificativa (${esc(r.login)}): ${esc(r.justificativa)}</span></div>` : ""; })() : "";
-    const fe = feitoDe(x, porVend); return `<div class="nrw"><label class="nr ${fe?"feito":""}"><input type="checkbox" data-nr="${esc(x.req)}" data-nl="${esc(x.filial)}" ${fe?"checked":""}><div class="who"><b>Nº ${esc(x.req)}${porVend?` · ${esc(x.filial)}`:""}</b><span>${esc(x.data)} · ${esc(x.cliente)}</span></div><span class="num">R$ ${brl(x.valor)}</span></label>${just}${gest}</div>`; };
+    const fe = feitoDe(x, porVend); return `<div class="nrw"><label class="nr ${fe?"feito":""}"><input type="checkbox" data-nr="${esc(x.req)}" data-nl="${esc(x.filial)}" ${fe?"checked":""}><div class="who"><b>Nº ${esc(x.req)}${porVend?` · ${esc(x.filial)}`:""}</b><span>${esc(x.data)} · ${esc(x.cliente)}</span>${/CORTESIA/i.test(String(x.filial||""))?`<em class="cort">Cortesia: passar no caixa</em>`:""}</div><span class="num">R$ ${brl(x.valor)}</span></label>${just}${gest}</div>`; };
   // destaque: vendas não recebidas do dia anterior ao relatório (ex.: relatório até 10/12 → 10/12/26)
   // último dia de funcionamento: se o relatório termina em domingo, usa o sábado
   let ontem = "";
