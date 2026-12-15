@@ -220,10 +220,17 @@ tr.tot td{font-weight:700;border-bottom:0}
 .legenda i{display:inline-block;width:18px;height:8px;border-radius:99px;vertical-align:middle;margin-right:4px}
 .vazio{text-align:center;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.track .real,.track .proj{transition:width .5s ease-out}}
+.nrw{display:flex;flex-direction:column;gap:6px}
+.just{display:flex;flex-direction:column;gap:6px;margin:-2px 0 8px;padding:0 4px}
+.just textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;background:var(--surface);color:inherit}
+.jrow{display:flex;align-items:center;gap:10px}
+.jbtn{border:0;border-radius:8px;padding:6px 14px;background:var(--ink);color:var(--surface);font:inherit;cursor:pointer}
+.jbtn:disabled{opacity:.6}
 </style>
 
 <div id="app"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
 const SAL_ID = "indicadores-v1:";
@@ -231,6 +238,39 @@ const CATS = [["man","Manipulado"],["mp","Marca própria"],["rev","Revenda"],["t
 const app = document.getElementById("app");
 try{ const t0 = localStorage.getItem("tema"); document.documentElement.dataset.theme = t0 || "light"; }catch(e){ document.documentElement.dataset.theme = "light"; }
 let sessao = null, lojaSel = 0, ordem = "pct", aba = "vendas";
+const SB_URL = "https://ebcrauhdvzbdnqzrsero.supabase.co";
+const SB_KEY = "sb_publishable_SDWFK3wwkHo0w1WIMNhE0w_7iG0u-dZ";
+let sb = null, sbOk = false, justs = [], aberts = [];
+// entra também no Supabase com o mesmo login e senha (a chave publicável é pública; a secreta nunca entra aqui)
+async function sbEntrar(login, senha){
+  try{
+    if(!window.supabase) return false;
+    sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:false, autoRefreshToken:false}});
+    const {error} = await sb.auth.signInWithPassword({email: login.trim().toLowerCase()+"@indicadores.app", password: senha.trim()});
+    sbOk = !error;
+  }catch(e){ sbOk = false; }
+  return sbOk;
+}
+async function carregarJusts(){
+  if(!sbOk) return;
+  const {data, error} = await sb.from("justificativas").select("login,loja,nr_venda,justificativa,atualizado_em");
+  justs = error ? [] : (data||[]);
+}
+async function carregarAberturas(){
+  if(!sbOk || sessao.tipo==="consultora") return;
+  const {data, error} = await sb.from("aberturas").select("login,aberto_em").order("aberto_em",{ascending:false}).limit(200);
+  aberts = error ? [] : (data||[]);
+}
+const justDe = (loja, nr) => justs.find(j => j.loja===loja && j.nr_venda===nr && j.login===sessao.login);
+async function salvarJust(loja, nr, texto, msg){
+  if(!sbOk){ msg.textContent = "Não foi possível salvar agora. Saia e entre de novo."; return; }
+  const t = texto.trim().slice(0,500);
+  if(!t){ msg.textContent = "Escreva uma justificativa antes de salvar."; return; }
+  const {error} = await sb.from("justificativas").upsert({login: sessao.login, loja, nr_venda: nr, justificativa: t, atualizado_em: new Date().toISOString()}, {onConflict:"login,loja,nr_venda"});
+  if(error){ msg.textContent = "Não salvou. Tente de novo."; return; }
+  await carregarJusts();
+  msg.textContent = "Salvo"; setTimeout(()=>{ if(msg.isConnected) msg.textContent=""; }, 1500);
+}
 
 const semAcento = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"");
 const normLogin = s => semAcento(s).trim().toLowerCase().replace(/\s+/g,".");
@@ -408,6 +448,9 @@ function telaLogin(msg){
     b.disabled = true; b.textContent = "Abrindo…"; document.getElementById("e").textContent = "";
     try{
       sessao = await abrir(u, p);
+      sessao.login = u.trim().toLowerCase();
+      await sbEntrar(u, p);
+      if(sbOk){ sb.from("aberturas").insert({login: sessao.login}).then(()=>{}); await carregarJusts(); await carregarAberturas(); }
       try{ localStorage.setItem("ind-login", u.trim()); }catch(e){}
       lojaSel = 0; aba = "vendas"; render(); window.scrollTo(0,0);
     }catch(e){
@@ -431,7 +474,10 @@ const tabRej = (corpo) => `<div class="tbl-wrap"><table class="rjt"><thead><tr><
 const marcado = r => { try{ return localStorage.getItem("nr:"+r)==="1"; }catch(e){ return false; } };
 function blocoNR(itens, porVend){
   if(!sessao.pend || !itens.length) return `<div class="card vazio">${sessao.pend?"Nenhuma venda pendente de passar no caixa. Tudo em dia.":"Ainda sem o relatório de vendas não recebidas."}</div>`;
-  const linha = x => `<label class="nr ${marcado(x.req)?"feito":""}"><input type="checkbox" data-nr="${esc(x.req)}" ${marcado(x.req)?"checked":""}><div class="who"><b>Nº ${esc(x.req)}${porVend?` · ${esc(x.filial)}`:""}</b><span>${esc(x.data)} · ${esc(x.cliente)}</span></div><span class="num">R$ ${brl(x.valor)}</span></label>`;
+  const linha = x => { const j = !porVend && sbOk ? justDe(x.filial, x.req) : null;
+    const just = !porVend && sbOk ? `<div class="just"><textarea rows="2" maxlength="500" data-jl="${esc(x.filial)}" data-jn="${esc(x.req)}" placeholder="Escreva a justificativa desta venda">${esc(j?j.justificativa:"")}</textarea><div class="jrow"><button class="jbtn" data-jsave="${esc(x.filial)}|${esc(x.req)}">Salvar</button><span class="jmsg muted"></span></div></div>` : "";
+    const gest = porVend && sbOk ? (()=>{ const r = justs.find(j=>j.loja===x.filial && j.nr_venda===x.req); return r ? `<div class="just"><span class="muted" style="font-size:.8rem">Justificativa (${esc(r.login)}): ${esc(r.justificativa)}</span></div>` : ""; })() : "";
+    return `<div class="nrw"><label class="nr ${marcado(x.req)?"feito":""}"><input type="checkbox" data-nr="${esc(x.req)}" ${marcado(x.req)?"checked":""}><div class="who"><b>Nº ${esc(x.req)}${porVend?` · ${esc(x.filial)}`:""}</b><span>${esc(x.data)} · ${esc(x.cliente)}</span></div><span class="num">R$ ${brl(x.valor)}</span></label>${just}${gest}</div>`; };
   // destaque: vendas não recebidas do dia anterior ao relatório (ex.: relatório até 10/12 → 10/12/26)
   // último dia de funcionamento: se o relatório termina em domingo, usa o sábado
   let ontem = "";
@@ -540,7 +586,7 @@ function telaGestao(){
   if(!L){ app.innerHTML = h + `<div class="card vazio">Nenhuma loja liberada para este login.</div></div></main>`; ligar(); return; }
   DIAS_REST = Math.max(0, L.diasUteis - L.diasRealizados);
   h += abasHtml();
-  if(aba==="nr"){ app.innerHTML = h + blocoNR((sessao.pend&&sessao.pend.itens)||[], true) + `</div></main>`; ligar(); return; }
+  if(aba==="nr"){ const ab = aberts.length ? `<div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Quem abriu o app (últimas aberturas)</span></div>${aberts.slice(0,30).map(a=>`<span class="muted" style="font-size:.85rem">${esc(a.login)} · ${esc(new Date(a.aberto_em).toLocaleString("pt-BR",{timeZone:"America/Fortaleza"}))}</span>`).join("")}</div>` : ""; app.innerHTML = h + ab + blocoNR((sessao.pend&&sessao.pend.itens)||[], true) + `</div></main>`; ligar(); return; }
   if(aba==="an"){ app.innerHTML = h + telaAnalises(L) + `</div></main>`; ligar(); return; }
   if(aba==="rej"){
     const per = (L.pessoas.find(p=>p.rej&&p.rej.periodo)||{rej:{}}).rej.periodo;
@@ -664,6 +710,7 @@ function telaAnalises(L){
 function ligar(){
   const bt = app.querySelector("#tema"); if(bt) bt.onclick = () => { const v = temaEscuro() ? "light" : "dark"; document.documentElement.dataset.theme = v; try{ localStorage.setItem("tema", v); }catch(e){} render(); };
   app.querySelectorAll("[data-copia]").forEach(b=>b.onclick=()=>{ copiar(copiasDia[+b.dataset.copia]); b.textContent="Copiado!"; });
+  app.querySelectorAll("[data-jsave]").forEach(b=>b.onclick=async()=>{ const ta = b.closest(".just").querySelector("textarea"); b.disabled = true; await salvarJust(ta.dataset.jl, ta.dataset.jn, ta.value, b.parentElement.querySelector(".jmsg")); b.disabled = false; });
   app.querySelectorAll("[data-nr]").forEach(cb=>cb.onchange=()=>{ try{ cb.checked?localStorage.setItem("nr:"+cb.dataset.nr,"1"):localStorage.removeItem("nr:"+cb.dataset.nr); }catch(e){} cb.closest(".nr").classList.toggle("feito", cb.checked); });
   app.querySelectorAll("[data-aba]").forEach(b=>b.onclick=()=>{aba=b.dataset.aba;render();});
   app.querySelectorAll("[data-rj]").forEach(tr=>{const t=()=>{rjAberto = rjAberto===tr.dataset.rj?null:tr.dataset.rj; render();}; tr.onclick=t; tr.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();t();}};});
