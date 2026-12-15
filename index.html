@@ -226,6 +226,9 @@ tr.tot td{font-weight:700;border-bottom:0}
 .jrow{display:flex;align-items:center;gap:10px}
 .jbtn{border:0;border-radius:8px;padding:6px 14px;background:var(--ink);color:var(--surface);font:inherit;cursor:pointer}
 .jbtn:disabled{opacity:.6}
+.rejed{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px;padding:8px;border:1px dashed var(--line);border-radius:10px}
+.rejed select{padding:6px 8px;font:inherit;background:var(--surface);color:inherit;border:1px solid var(--line);border-radius:8px}
+.rejed textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;background:var(--surface);color:inherit}
 </style>
 
 <div id="app"></div>
@@ -266,6 +269,39 @@ async function carregarAberturas(){
   if(!sbOk || sessao.tipo==="consultora") return;
   const {data, error} = await sb.from("aberturas").select("login,aberto_em").order("aberto_em",{ascending:false}).limit(200);
   aberts = error ? [] : (data||[]);
+}
+let rejsSalvos = new Map();
+async function carregarRejs(){
+  if(!sbOk) return;
+  const {data, error} = await sb.from("justificativas_rejeitados").select("filial_origem,nr_orcamento,motivo,texto,retomar_em,resolvido");
+  rejsSalvos = new Map(error ? [] : (data||[]).map(r => [r.filial_origem+"|"+r.nr_orcamento, r]));
+}
+const MOTIVOS_REJ = ["Preço","Vai pensar","Sem resposta","Comprou em outro lugar","Prazo de entrega","Falta de receita","Outro"];
+const PROXIMOS_REJ = [["hoje","Retomar hoje"],["amanha","Retomar amanhã"],["sexta","Retomar sexta"],["encerrar","Encerrar"]];
+const dataLocal = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function dataProximo(k){
+  const d = new Date(); const dow = d.getDay();
+  if(k==="amanha") d.setDate(d.getDate()+1);
+  if(k==="sexta") d.setDate(d.getDate() + (((5-dow)+7)%7 || 7));
+  return dataLocal(d);
+}
+function rejEditor(fk, nrb){
+  const s = rejsSalvos.get(fk+"|"+nrb) || {};
+  return `<div class="rejed" data-fk="${esc(fk)}" data-nrb="${esc(nrb)}"><select class="rmot" aria-label="Motivo"><option value="">Motivo…</option>${MOTIVOS_REJ.map(m=>`<option${s.motivo===m?" selected":""}>${esc(m)}</option>`).join("")}</select><select class="rprox" aria-label="Próximo passo"><option value="">Próximo passo…</option>${PROXIMOS_REJ.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select><textarea rows="2" maxlength="500" class="rtxt" placeholder="Opcional: o que o cliente disse">${esc(s.texto||"")}</textarea><div class="jrow"><button class="jbtn" data-rsave>Salvar</button><span class="jmsg muted">${s.motivo?"Salvo: "+esc(s.motivo)+(s.retomar_em?" · retomar em "+esc(s.retomar_em.split("-").reverse().join("/")):s.resolvido?" · encerrado":""):""}</span></div></div>`;
+}
+async function salvarRej(box, msg, btn){
+  const motivo = box.querySelector(".rmot").value, prox = box.querySelector(".rprox").value;
+  const texto = box.querySelector(".rtxt").value.trim().slice(0,500);
+  if(!motivo){ msg.textContent = "Escolha um motivo."; return; }
+  if(!sbOk){ msg.textContent = "Não foi possível salvar agora."; return; }
+  const row = {login: sessao.login, filial_origem: box.dataset.fk, nr_orcamento: box.dataset.nrb, motivo, texto: texto || null,
+    retomar_em: (prox && prox!=="encerrar") ? dataProximo(prox) : null, resolvido: prox==="encerrar", atualizado_em: new Date().toISOString()};
+  btn.disabled = true;
+  const {error} = await sb.from("justificativas_rejeitados").upsert(row, {onConflict:"login,filial_origem,nr_orcamento"});
+  btn.disabled = false;
+  if(error){ console.error(error); msg.textContent = "Não salvou: " + (error.message||"erro"); return; }
+  rejsSalvos.set(row.filial_origem+"|"+row.nr_orcamento, row);
+  msg.textContent = "Salvo"; setTimeout(()=>{ if(msg.isConnected) msg.textContent = ""; }, 1500);
 }
 const justDe = (loja, nr) => justs.find(j => j.loja===loja && j.nr_venda===nr && j.login===sessao.login);
 async function salvarJust(loja, nr, texto, msg){
@@ -369,14 +405,16 @@ const cliOrc = o => {
   // só o primeiro nome e os 4 últimos dígitos do telefone (LGPD: dado mínimo necessário)
   return `<p class="cli"><span>${esc(o.cliente)}</span>${o.tel?`<span class="muted">final do telefone: ${esc(o.tel)}</span>`:""}</p>`;
 };
-const listaOrc = orcs => {
+const listaOrc = (orcs, ed) => {
   if(!orcs||!orcs.length) return "";
+  const vistos = new Set();
+  const edOrc = (o, fk, v) => { const nb = String(o.nr).split("-")[0]; if(!fk || !sbOk || v.has(nb)) return ""; v.add(nb); return rejEditor(fk, nb); };
   const sem = {};
   for(const o of orcs){ const s = semanaDe(o.data); (sem[s.chave] = sem[s.chave] || {rotulo:s.rotulo, itens:[]}).itens.push(o); }
   return Object.keys(sem).sort((a,b)=>b-a).map(k => {
     const s = sem[k]; s.itens.sort((a,b)=> ordemData(a.data) < ordemData(b.data) ? -1 : 1);
     const tot = s.itens.reduce((t,o)=>t+o.valor,0);
-    return `<details class="semana" open><summary><span>Semana ${s.rotulo}</span><span class="muted">${s.itens.length} ${s.itens.length>1?"orçamentos":"orçamento"} · R$ ${brl(tot)}</span></summary><div class="olist">${s.itens.map(o=>`<div><b>Nº ${esc(o.nr)}</b><span class="muted">${esc(o.data)} · ${o.itens} ${o.itens>1?"fórmulas":"fórmula"}</span><span>R$ ${brl(o.valor)}</span>${cliOrc(o)}</div>`).join("")}</div></details>`;
+    return `<details class="semana" open><summary><span>Semana ${s.rotulo}</span><span class="muted">${s.itens.length} ${s.itens.length>1?"orçamentos":"orçamento"} · R$ ${brl(tot)}</span></summary><div class="olist">${s.itens.map(o=>`<div><b>Nº ${esc(o.nr)}</b><span class="muted">${esc(o.data)} · ${o.itens} ${o.itens>1?"fórmulas":"fórmula"}</span><span>R$ ${brl(o.valor)}</span>${cliOrc(o)}${edOrc(o, ed, vistos)}</div>`).join("")}</div></details>`;
   }).join("");
 };
 // progresso da própria consultora: compara as duas últimas semanas fechadas (reforço positivo, sem comparar com colegas)
@@ -415,11 +453,11 @@ const motivacao = rej => {
   return `<div class="card motiv"><span class="motiv-h">Seu progresso</span><p>${frase}</p>${semana?`<p class="muted" style="font-size:.85rem;margin-top:6px">${semana}</p>`:""}</div>`;
 };
 
-function blocoRej(rej, titulo){
+function blocoRej(rej, titulo, slug){
   if(!rej) return "";
   const itens = Object.keys(rej.canais||{}).length ? Object.entries(rej.canais).map(([c,v])=>[c,v]) : [["",rej]];
   return `<div class="card" style="display:flex;flex-direction:column;gap:12px"><div class="canal-h"><span>${titulo}${rej.periodo?` · ${esc(rej.periodo)}`:""}</span></div><div class="orc" style="grid-template-columns:1fr;gap:18px">${itens.map(([c,v])=>{const t=v.efet?v.rej/v.efet:null;
-    return `<div class="orc-item"><span class="orc-lbl">${c||"Total"}</span><span class="big num">${v.rej}</span><small class="num">rejeitados de ${v.efet} feitos${t!=null?` · ${pct0(t)}`:""}</small>${t!=null?`<div class="rejbar"><i style="width:${Math.min(100,t*100)}%"></i></div>`:""}${rej.lista&&rej.lista[c]?`<details open><summary>Ver os números dos orçamentos (${rej.lista[c].length})</summary>${listaOrc(rej.lista[c])}</details>`:""}</div>`;}).join("")}</div></div>`;
+    return `<div class="orc-item"><span class="orc-lbl">${c||"Total"}</span><span class="big num">${v.rej}</span><small class="num">rejeitados de ${v.efet} feitos${t!=null?` · ${pct0(t)}`:""}</small>${t!=null?`<div class="rejbar"><i style="width:${Math.min(100,t*100)}%"></i></div>`:""}${rej.lista&&rej.lista[c]?`<details open><summary>Ver os números dos orçamentos (${rej.lista[c].length})</summary>${listaOrc(rej.lista[c], slug&&sessao.tipo==="consultora" ? slug+"|"+(c||"geral") : null)}</details>`:""}</div>`;}).join("")}</div></div>`;
 }
 
 const temaEscuro = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
@@ -456,7 +494,7 @@ function telaLogin(msg){
       sessao = await abrir(u, p);
       sessao.login = u.trim().toLowerCase();
       await sbEntrar(u, p);
-      if(sbOk){ sb.from("aberturas").insert({login: sessao.login}).then(()=>{}); await carregarJusts(); await carregarEntregas(); await carregarAberturas(); }
+      if(sbOk){ sb.from("aberturas").insert({login: sessao.login}).then(()=>{}); await carregarJusts(); await carregarEntregas(); await carregarRejs(); await carregarAberturas(); }
       try{ localStorage.setItem("ind-login", u.trim()); }catch(e){}
       lojaSel = 0; aba = "vendas"; render(); window.scrollTo(0,0);
     }catch(e){
@@ -506,6 +544,14 @@ function blocoNR(itens, porVend){
   return hd + h;
 }
 
+// vendas não recebidas da loja selecionada no topo (Palmas = PDV + WEB; Guaraí = 0009; Teotônio = 0010; LEM = 0013)
+const itensDaLoja = () => {
+  const todos = (sessao.pend && sessao.pend.itens) || [];
+  const slug = (sessao.lojas[Math.min(lojaSel, sessao.lojas.length-1)] || {}).slug;
+  const padrao = {palmas: /^(PDV|WEB)$/, teotonio: /TEOT/, guarai: /GUAR/, lem: /LEM/}[slug];
+  if(!padrao) return todos;
+  return todos.filter(x => padrao.test(semAcento(String(x.filial||"")).toUpperCase()));
+};
 const meuDiaHtml = () => {
   const md = sessao.meu_dia; if(!md) return "";
   const real = sessao.lojas.reduce((t,L)=>t + L.canais.reduce((u,c)=>u + (c.real.tot||0), 0), 0);
@@ -531,7 +577,7 @@ function telaConsultora(){
   if(aba==="nr"){ app.innerHTML = h + blocoNR((sessao.pend&&sessao.pend.itens)||[], false) + `</div></main>`; ligar(); return; }
   if(aba==="rej"){
     let tem = false;
-    for(const L of visiveis){ if(L.rej){ tem = true; h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">${lojas.length>1?`<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`:""}${motivacao(L.rej)}${blocoRej(L.rej, "Seus orçamentos rejeitados")}</section>`; } }
+    for(const L of visiveis){ if(L.rej){ tem = true; h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">${lojas.length>1?`<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`:""}${motivacao(L.rej)}${blocoRej(L.rej, "Seus orçamentos rejeitados", L.slug)}</section>`; } }
     if(!tem) h += `<div class="card vazio">Ainda não há orçamentos rejeitados registrados para você.</div>`;
     app.innerHTML = h + `</div></main>`; ligar(); return;
   }
@@ -592,7 +638,7 @@ function telaGestao(){
   if(!L){ app.innerHTML = h + `<div class="card vazio">Nenhuma loja liberada para este login.</div></div></main>`; ligar(); return; }
   DIAS_REST = Math.max(0, L.diasUteis - L.diasRealizados);
   h += abasHtml();
-  if(aba==="nr"){ const ab = aberts.length ? `<div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Quem abriu o app (últimas aberturas)</span></div>${aberts.slice(0,30).map(a=>`<span class="muted" style="font-size:.85rem">${esc(a.login)} · ${esc(new Date(a.aberto_em).toLocaleString("pt-BR",{timeZone:"America/Fortaleza"}))}</span>`).join("")}</div>` : ""; app.innerHTML = h + ab + blocoNR((sessao.pend&&sessao.pend.itens)||[], true) + `</div></main>`; ligar(); return; }
+  if(aba==="nr"){ const ab = aberts.length ? `<div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Quem abriu o app (últimas aberturas)</span></div>${aberts.slice(0,30).map(a=>`<span class="muted" style="font-size:.85rem">${esc(a.login)} · ${esc(new Date(a.aberto_em).toLocaleString("pt-BR",{timeZone:"America/Fortaleza"}))}</span>`).join("")}</div>` : ""; app.innerHTML = h + ab + blocoNR(itensDaLoja(), true) + `</div></main>`; ligar(); return; }
   if(aba==="an"){ app.innerHTML = h + telaAnalises(L) + `</div></main>`; ligar(); return; }
   if(aba==="rej"){
     const per = (L.pessoas.find(p=>p.rej&&p.rej.periodo)||{rej:{}}).rej.periodo;
@@ -716,6 +762,7 @@ function telaAnalises(L){
 function ligar(){
   const bt = app.querySelector("#tema"); if(bt) bt.onclick = () => { const v = temaEscuro() ? "light" : "dark"; document.documentElement.dataset.theme = v; try{ localStorage.setItem("tema", v); }catch(e){} render(); };
   app.querySelectorAll("[data-copia]").forEach(b=>b.onclick=()=>{ copiar(copiasDia[+b.dataset.copia]); b.textContent="Copiado!"; });
+  app.querySelectorAll("[data-rsave]").forEach(b=>b.onclick=()=>salvarRej(b.closest(".rejed"), b.parentElement.querySelector(".jmsg"), b));
   app.querySelectorAll("[data-jsave]").forEach(b=>b.onclick=async()=>{ const ta = b.closest(".just").querySelector("textarea"); b.disabled = true; await salvarJust(ta.dataset.jl, ta.dataset.jn, ta.value, b.parentElement.querySelector(".jmsg")); b.disabled = false; });
   app.querySelectorAll("[data-nr]").forEach(cb=>cb.onchange=async()=>{
     const loja = cb.dataset.nl, nr = cb.dataset.nr, key = loja+"|"+nr;
