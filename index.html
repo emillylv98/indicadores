@@ -273,7 +273,7 @@ async function salvarJust(loja, nr, texto, msg){
   const t = texto.trim().slice(0,500);
   if(!t){ msg.textContent = "Escreva uma justificativa antes de salvar."; return; }
   const {error} = await sb.from("justificativas").upsert({login: sessao.login, loja, nr_venda: nr, justificativa: t, atualizado_em: new Date().toISOString()}, {onConflict:"login,loja,nr_venda"});
-  if(error){ msg.textContent = "Não salvou. Tente de novo."; return; }
+  if(error){ console.error(error); msg.textContent = "Não salvou: " + (error.message||error.code||"erro") + ". Tire um print e me envie."; return; }
   await carregarJusts();
   msg.textContent = "Salvo"; setTimeout(()=>{ if(msg.isConnected) msg.textContent=""; }, 1500);
 }
