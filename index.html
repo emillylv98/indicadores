@@ -152,7 +152,9 @@ main .inner{display:flex;flex-direction:column;gap:18px}
 
 /* orçamentos */
 .orc{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.orc-item{display:flex;flex-direction:column;gap:4px}
+.orc-item{display:flex;flex-direction:column;gap:4px;min-width:0}
+.orc-item details,.orc-item .semana{min-width:0;max-width:100%}
+.olist>div{min-width:0}
 .orc-item .big{font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1;color:var(--bad)}
 .orc-item small{color:var(--muted);font-size:.8rem}
 .orc-lbl{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -227,6 +229,8 @@ tr.tot td{font-weight:700;border-bottom:0}
 .jrow{display:flex;align-items:center;gap:10px}
 .jbtn{border:0;border-radius:8px;padding:6px 14px;background:var(--ink);color:var(--surface);font:inherit;cursor:pointer}
 .jbtn:disabled{opacity:.6}
+.abre{font-size:.85rem;color:var(--muted,#5b6b6b)}.abre summary{cursor:pointer;padding:4px 0}.abre ul,.abre p{margin:4px 0 6px 18px;padding:0;font-size:.82rem}.abre li{padding:1px 0}
+.jcount{font-weight:600;color:var(--l1);text-transform:none;letter-spacing:0}
 .rejed{grid-column:1/-1;min-width:0;white-space:normal;display:flex;flex-direction:column;gap:6px;margin:4px 0 2px;padding:8px;border:1px dashed var(--line);border-radius:10px}
 .rejed select{width:100%;box-sizing:border-box}
 .rejver{grid-column:1/-1;white-space:normal;font-size:.8rem;margin:2px 0;padding:6px 8px;border-radius:8px;background:var(--surface-2,rgba(0,0,0,.04))}
@@ -274,7 +278,7 @@ async function carregarJusts(){
 }
 async function carregarAberturas(){
   if(!sbOk || sessao.tipo==="consultora") return;
-  const {data, error} = await sb.from("aberturas").select("login,aberto_em").order("aberto_em",{ascending:false}).limit(200);
+  const {data, error} = await sb.from("aberturas").select("login,aberto_em").order("aberto_em",{ascending:false}).limit(2000);
   aberts = error ? [] : (data||[]);
 }
 let rejsSalvos = new Map();
@@ -551,7 +555,7 @@ function blocoNR(itens, porVend){
   for(const g of nomes){
     const l = grupos[g].sort((a,b)=>a.data.split("/").reverse().join("").localeCompare(b.data.split("/").reverse().join("")));
     const sub = porVend ? (()=>{const c={};l.forEach(x=>c[x.filial]=(c[x.filial]||0)+1);return Object.entries(c).map(([f,n])=>`${n} ${f}`).join(" · ");})() : "";
-    h += `<details class="card nrg" ${porVend?"":"open"}><summary class="nrg-h"><span>${esc(g)} (${l.length})</span><span class="num">R$ ${brl(l.reduce((s,x)=>s+x.valor,0))}</span></summary>${sub?`<span class="muted" style="font-size:.78rem">${esc(sub)}</span>`:""}
+    h += `<details class="card nrg" ${porVend?"":"open"}><summary class="nrg-h"><span>${esc(g)} (${l.length})${porVend&&sbOk?` · <span class="jcount">${(n=>n+(n===1?" justificado":" justificados"))(l.filter(x=>justs.some(j=>j.loja===x.filial&&j.nr_venda===x.req)).length)}</span>`:""}</span><span class="num">R$ ${brl(l.reduce((s,x)=>s+x.valor,0))}</span></summary>${sub?`<span class="muted" style="font-size:.78rem">${esc(sub)}</span>`:""}
       ${l.map(linha).join("")}</details>`;
   }
   return hd + h;
@@ -651,7 +655,9 @@ function telaGestao(){
   if(!L){ app.innerHTML = h + `<div class="card vazio">Nenhuma loja liberada para este login.</div></div></main>`; ligar(); return; }
   DIAS_REST = Math.max(0, L.diasUteis - L.diasRealizados);
   h += abasHtml();
-  if(aba==="nr"){ const ab = aberts.length ? `<div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Quem abriu o app (últimas aberturas)</span></div>${aberts.slice(0,30).map(a=>`<span class="muted" style="font-size:.85rem">${esc(a.login)} · ${esc(new Date(a.aberto_em).toLocaleString("pt-BR",{timeZone:"America/Fortaleza"}))}</span>`).join("")}</div>` : ""; app.innerHTML = h + ab + blocoNR(itensDaLoja(), true) + `</div></main>`; ligar(); return; }
+  if(aba==="nr"){ const ab = aberts.length ? `<div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Quem abriu o app (últimas aberturas)</span></div>${(()=>{ const por = {}; for(const a of [...aberts].sort((x,y)=>new Date(y.aberto_em)-new Date(x.aberto_em))){ const v = (por[a.login] = por[a.login] || []); if(v.length && new Date(v[v.length-1]) - new Date(a.aberto_em) < 30*60000) continue; v.push(a.aberto_em); }
+      const f = t => new Date(t).toLocaleString("pt-BR",{timeZone:"America/Fortaleza",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+      return Object.entries(por).map(([l,ts])=>`<details class="abre"><summary><b>${esc(l)}</b> · última: ${esc(f(ts[0]))}</summary>${ts.length>1?`<ul>${ts.slice(1).map(t=>`<li>${esc(f(t))}</li>`).join("")}</ul>`:`<p>Só essa entrada.</p>`}</details>`).join(""); })()}</div>` : ""; app.innerHTML = h + ab + blocoNR(itensDaLoja(), true) + `</div></main>`; ligar(); return; }
   if(aba==="an"){ app.innerHTML = h + telaAnalises(L) + `</div></main>`; ligar(); return; }
   if(aba==="rej"){
     const per = (L.pessoas.find(p=>p.rej&&p.rej.periodo)||{rej:{}}).rej.periodo;
