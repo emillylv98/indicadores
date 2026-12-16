@@ -231,6 +231,10 @@ tr.tot td{font-weight:700;border-bottom:0}
 .jbtn:disabled{opacity:.6}
 .abre{font-size:.85rem;color:var(--muted,#5b6b6b)}.abre summary{cursor:pointer;padding:4px 0}.abre ul,.abre p{margin:4px 0 6px 18px;padding:0;font-size:.82rem}.abre li{padding:1px 0}
 .rjc{display:block;font-size:.75rem}
+.ultdia summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}.ultdia summary::-webkit-details-marker{display:none}
+.ultdia .ver{font-size:.82rem;font-weight:600;color:var(--l1)}.ultdia .ver::after{content:" ▾"}.ultdia[open] .ver::after{content:" ▴"}
+.ultdia summary .tend{color:var(--ink)}
+.ultdia-l{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .jcount{font-weight:600;color:var(--l1);text-transform:none;letter-spacing:0}
 .rejed{grid-column:1/-1;min-width:0;white-space:normal;display:flex;flex-direction:column;gap:6px;margin:4px 0 2px;padding:8px;border:1px dashed var(--line);border-radius:10px}
 .rejed select{width:100%;box-sizing:border-box}
@@ -545,7 +549,7 @@ function blocoNR(itens, porVend){
   let ontem = "";
   if(sessao.pend.ate){ const q = sessao.pend.ate.split("/").map(Number); const dq = new Date(q[2], q[1]-1, q[0]); while(dq.getDay()===0) dq.setDate(dq.getDate()-1); ontem = String(dq.getDate()).padStart(2,"0")+"/"+String(dq.getMonth()+1).padStart(2,"0")+"/"+String(dq.getFullYear()).slice(2); }
   const dest = itens.filter(x => x.data === ontem);
-  const hd = `<div class="card" style="border-color:${dest.length?"var(--warn)":"var(--good)"};background:${dest.length?"var(--warn-bg)":"var(--good-bg)"};display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Vendas do último dia não baixadas${ontem?` · ${esc(ontem)}`:""}</span></div>${dest.length ? `<div class="tend"><b class="num" style="font-size:1.6rem">${dest.length}</b><span class="muted">${dest.length>1?"vendas":"venda"} · R$ ${brl(dest.reduce((t,x)=>t+x.valor,0))}</span></div>${dest.map(linha).join("")}` : `<span>Nenhuma venda do último dia ficou sem baixa. Parabéns, você está em dia!</span>`}</div>`;
+  const hd = `<div class="card" style="border-color:${dest.length?"var(--warn)":"var(--good)"};background:${dest.length?"var(--warn-bg)":"var(--good-bg)"};display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Vendas do último dia não baixadas${ontem?` · ${esc(ontem)}`:""}</span></div>${dest.length ? (()=>{ const tend = `<div class="tend"><b class="num" style="font-size:1.6rem">${dest.length}</b><span class="muted">${dest.length>1?"vendas":"venda"} · R$ ${brl(dest.reduce((t,x)=>t+x.valor,0))}</span></div>`; return porVend ? `<details class="ultdia"><summary>${tend}<span class="ver muted">Ver vendas</span></summary><div class="ultdia-l">${dest.map(linha).join("")}</div></details>` : tend + dest.map(linha).join(""); })() : `<span>Nenhuma venda do último dia ficou sem baixa. Parabéns, você está em dia!</span>`}</div>`;
   const grupos = {};
   for(const x of itens){ const g = porVend ? x.vend : x.filial; (grupos[g] = grupos[g]||[]).push(x); }
   const nomes = Object.keys(grupos).sort((a,b)=>grupos[b].length-grupos[a].length);
@@ -566,7 +570,7 @@ function blocoNR(itens, porVend){
 const itensDaLoja = () => {
   const todos = (sessao.pend && sessao.pend.itens) || [];
   const slug = (sessao.lojas[Math.min(lojaSel, sessao.lojas.length-1)] || {}).slug;
-  const padrao = {palmas: /^(PDV|WEB)$/, teotonio: /TEOT/, guarai: /GUAR/, lem: /LEM/}[slug];
+  const padrao = {palmas: /^(PDV|WEB|CORTESIAS?)$/, teotonio: /TEOT/, guarai: /GUAR/, lem: /LEM/}[slug];
   if(!padrao) return todos;
   return todos.filter(x => padrao.test(semAcento(String(x.filial||"")).toUpperCase()));
 };
