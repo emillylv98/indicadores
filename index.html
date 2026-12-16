@@ -235,6 +235,38 @@ tr.tot td{font-weight:700;border-bottom:0}
 .ultdia .ver{font-size:.82rem;font-weight:600;color:var(--l1)}.ultdia .ver::after{content:" ▾"}.ultdia[open] .ver::after{content:" ▴"}
 .ultdia summary .tend{color:var(--ink)}
 .ultdia-l{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.card.an{display:flex;flex-direction:column;gap:12px}
+.anverso{background:var(--l1);border-color:var(--l1);color:#fff;gap:8px}
+.anverso .anlbl{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#92E6A7}
+.anverso p{margin:0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:1.3rem;line-height:1.35}
+.anverso small{color:#A4C9B8;font-weight:500}
+.anfrase p{margin:0;font-family:var(--f-display);font-weight:600;font-size:1.08rem;line-height:1.4}
+.anfortes{display:flex;flex-direction:column;gap:12px}
+.anf{display:flex;gap:12px;align-items:flex-start}.anf div{display:flex;flex-direction:column;gap:2px;min-width:0}.anf span{color:var(--muted);font-size:.85rem;line-height:1.4}
+.anchk{flex:none;width:32px;height:32px;border-radius:10px;background:var(--good-bg);color:var(--good);display:grid;place-items:center}
+.anres{display:flex;gap:10px;align-items:flex-end}.anres b{font-family:var(--f-display);font-weight:800;font-size:2.1rem;line-height:1;color:var(--l1)}.anres span{color:var(--muted);font-size:.85rem;line-height:1.35}
+.anbars{display:flex;gap:10px;align-items:flex-end;height:130px;padding-top:6px}
+.anbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.anbar span{font-size:.72rem;font-weight:600;color:var(--muted)}.anbar i{display:block;width:100%;border-radius:6px;background:var(--l3)}
+.anbar small{font-size:.72rem;color:var(--muted);white-space:nowrap}.anbar.cur i{background:var(--l1)}.anbar.cur span{color:var(--l1)}
+.anel-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.anseq{background:var(--warn-bg);color:var(--warn);font-size:.72rem;font-weight:700;border-radius:99px;padding:4px 10px}
+.angrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.anbadge{background:var(--good-bg);border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0}
+.anbadge b{font-size:.78rem;line-height:1.25}.anbadge small{font-size:.7rem;color:var(--muted)}
+.anmed{width:42px;height:42px;border-radius:50%;background:var(--l1);color:#92E6A7;display:grid;place-items:center}
+.anbadge.off{background:var(--track)}.anbadge.off .anmed{background:#c9d1ce;color:#fff}.anbadge.off b{color:var(--muted)}
+.anfalta summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--l1)}.anfalta ul{margin:6px 0 0 18px;padding:0;font-size:.85rem;color:var(--muted)}
+.ankpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ankpi div{background:var(--track);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ankpi b{font-family:var(--f-display);font-weight:800;font-size:1.25rem}.ankpi span{font-size:.72rem;color:var(--muted);line-height:1.3}
+.anord{display:flex;gap:6px;flex-wrap:wrap}.anord button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;padding:5px 12px;font-size:.78rem;font-weight:600}
+.anord button[aria-pressed="true"]{background:var(--l1);border-color:var(--l1);color:#fff}
+.ancard{gap:10px}.antop{display:flex;justify-content:space-between;align-items:center;gap:8px}.antop div{display:flex;flex-direction:column;gap:2px;min-width:0}.antop .muted{font-size:.78rem}
+.annome{font-family:var(--f-display);font-size:1.1rem}.anpct{font-family:var(--f-display);font-weight:800;font-size:1.6rem;color:var(--l1)}.anpct.baixo{color:var(--bad)}
+.anbar2{height:8px;border-radius:99px;background:var(--track);overflow:hidden}.anbar2 i{display:block;height:100%;background:var(--l1)}.anbar2 i.baixo{background:#E57373}
+.anlbl2{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.anchips{display:flex;flex-wrap:wrap;gap:6px}.anchips span{background:var(--good-bg);color:var(--good);font-size:.74rem;font-weight:600;border-radius:99px;padding:4px 10px}
+.anprog{background:var(--track);border-radius:10px;padding:9px 12px;font-size:.82rem}.anprog.aten{background:var(--warn-bg);color:var(--warn)}
 .jcount{font-weight:600;color:var(--l1);text-transform:none;letter-spacing:0}
 .rejed{grid-column:1/-1;min-width:0;white-space:normal;display:flex;flex-direction:column;gap:6px;margin:4px 0 2px;padding:8px;border:1px dashed var(--line);border-radius:10px}
 .rejed select{width:100%;box-sizing:border-box}
@@ -527,7 +559,7 @@ function telaLogin(msg){
   });
 }
 
-const abasHtml = () => `<div class="abas${sessao.tipo!=="consultora"?" a4":""}" role="group" aria-label="Tela">${[["vendas","Vendas"],["rej","Rejeitados"],["nr","Não recebidas"],...(sessao.tipo!=="consultora"?[["an","Análises"]]:[])].map(([v,n])=>`<button data-aba="${v}" aria-pressed="${aba===v}">${n}</button>`).join("")}</div>`;
+const abasHtml = () => `<div class="abas a4" role="group" aria-label="Tela">${[["vendas","Vendas"],["rej","Rejeitados"],["nr","Não recebidas"],["an",sessao.tipo==="consultora"?"Análise":"Análises"]].map(([v,n])=>`<button data-aba="${v}" aria-pressed="${aba===v}">${n}</button>`).join("")}</div>`;
 
 let rjAberto = null;
 function linhasRej(lista){
@@ -597,6 +629,7 @@ function telaConsultora(){
   DIAS_REST = L0 ? Math.max(0, L0.diasUteis - L0.diasRealizados) : 0;
   h += `<main class="pad"><div class="inner">` + abasHtml() + (aba==="vendas" ? meuDiaHtml() : "");
   if(aba==="nr"){ app.innerHTML = h + blocoNR((sessao.pend&&sessao.pend.itens)||[], false) + `</div></main>`; ligar(); return; }
+  if(aba==="an"){ app.innerHTML = h + telaAnaliseVend() + `</div></main>`; ligar(); return; }
   if(aba==="rej"){
     let tem = false;
     for(const L of visiveis){ if(L.rej){ tem = true; h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">${lojas.length>1?`<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`:""}${motivacao(L.rej)}${blocoRej(L.rej, "Seus orçamentos rejeitados", L.slug)}</section>`; } }
@@ -663,7 +696,7 @@ function telaGestao(){
   if(aba==="nr"){ const ab = aberts.length ? `<div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Quem abriu o app (últimas aberturas)</span></div>${(()=>{ const por = {}; for(const a of [...aberts].sort((x,y)=>new Date(y.aberto_em)-new Date(x.aberto_em))){ const v = (por[a.login] = por[a.login] || []); if(v.length && new Date(v[v.length-1]) - new Date(a.aberto_em) < 30*60000) continue; v.push(a.aberto_em); }
       const f = t => new Date(t).toLocaleString("pt-BR",{timeZone:"America/Fortaleza",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
       return Object.entries(por).map(([l,ts])=>`<details class="abre"><summary><b>${esc(l)}</b> · última: ${esc(f(ts[0]))}</summary>${ts.length>1?`<ul>${ts.slice(1).map(t=>`<li>${esc(f(t))}</li>`).join("")}</ul>`:`<p>Só essa entrada.</p>`}</details>`).join(""); })()}</div>` : ""; app.innerHTML = h + ab + blocoNR(itensDaLoja(), true) + `</div></main>`; ligar(); return; }
-  if(aba==="an"){ app.innerHTML = h + telaAnalises(L) + `</div></main>`; ligar(); return; }
+  if(aba==="an"){ app.innerHTML = h + telaEquipe(L) + telaAnalises(L) + `</div></main>`; ligar(); return; }
   if(aba==="rej"){
     const per = (L.pessoas.find(p=>p.rej&&p.rej.periodo)||{rej:{}}).rej.periodo;
     const lin = [];
@@ -722,6 +755,104 @@ function grafMeses(H){
     <p class="legenda"><span><i style="background:var(--l1)"></i>bateu a meta</span><span><i style="background:color-mix(in srgb,var(--l1) 45%,var(--surface))"></i>abaixo da meta</span><span><i style="background:var(--ink);height:2px"></i>meta</span></p>`;
 }
 
+// ===== Aba Análise (vendedora) e desempenho da equipe (gestão) =====
+const VERSOS = [
+ ["Tudo posso naquele que me fortalece.","Filipenses 4:13"],
+ ["O coração alegre é bom remédio.","Provérbios 17:22"],
+ ["O Senhor é o meu pastor; nada me faltará.","Salmos 23:1"],
+ ["Entrega o teu caminho ao Senhor; confia nele, e ele tudo fará.","Salmos 37:5"],
+ ["Seja forte e corajoso! Não se apavore nem desanime.","Josué 1:9"],
+ ["Tudo tem o seu tempo determinado.","Eclesiastes 3:1"],
+ ["O choro pode durar uma noite, mas a alegria vem pela manhã.","Salmos 30:5"],
+ ["Não temas, porque eu sou contigo.","Isaías 41:10"],
+ ["Os que esperam no Senhor renovam as suas forças.","Isaías 40:31"],
+ ["Lâmpada para os meus pés é a tua palavra, e luz para o meu caminho.","Salmos 119:105"],
+ ["Tudo o que fizerem, façam de todo o coração.","Colossenses 3:23"],
+ ["Alegrem-se sempre no Senhor.","Filipenses 4:4"],
+ ["Deus é o nosso refúgio e fortaleza, socorro bem presente na angústia.","Salmos 46:1"],
+ ["O amor é paciente, o amor é bondoso.","1 Coríntios 13:4"],
+ ["Não nos cansemos de fazer o bem.","Gálatas 6:9"],
+ ["Bem-aventurados os misericordiosos.","Mateus 5:7"],
+ ["Lancem sobre ele toda a sua ansiedade, porque ele tem cuidado de vocês.","1 Pedro 5:7"],
+ ["Este é o dia que o Senhor fez; alegremo-nos e exultemos nele.","Salmos 118:24"],
+ ["Confie no Senhor de todo o seu coração.","Provérbios 3:5"],
+ ["A resposta branda desvia o furor.","Provérbios 15:1"],
+ ["Eu sei os planos que tenho para vocês: planos de dar esperança e um futuro.","Jeremias 29:11"],
+ ["Grandes coisas fez o Senhor por nós, e por isso estamos alegres.","Salmos 126:3"],
+ ["Em tudo deem graças.","1 Tessalonicenses 5:18"],
+ ["Cada um use o dom que recebeu para servir os outros.","1 Pedro 4:10"],
+ ["As misericórdias do Senhor se renovam a cada manhã.","Lamentações 3:22-23"],
+ ["Bondade e misericórdia me seguirão todos os dias da minha vida.","Salmos 23:6"],
+ ["Consagre ao Senhor tudo o que você faz, e os seus planos serão bem-sucedidos.","Provérbios 16:3"],
+ ["Sejam fortes e corajosos; o Senhor vai com vocês.","Deuteronômio 31:6"],
+ ["A alegria do Senhor é a nossa força.","Neemias 8:10"],
+ ["Aquele que começou a boa obra em vocês vai completá-la.","Filipenses 1:6"],
+];
+const FRASES = [
+ "Um bom atendimento começa no primeiro bom-dia.",
+ "Cada orçamento explicado com calma é um cliente que volta.",
+ "Pequenos passos todos os dias fazem o mês inteiro.",
+ "Quem cuida bem de cada cliente não precisa correr atrás de números.",
+ "Hoje é um ótimo dia para retomar aquele orçamento que ficou para depois.",
+ "Ouvir com atenção vende mais do que falar depressa.",
+ "Você não vende fórmulas: você ajuda alguém a se cuidar.",
+ "Constância vence pressa.",
+ "Um sorriso no atendimento também é cuidado com a saúde.",
+ "Organização hoje é tranquilidade amanhã.",
+ "O seu melhor de hoje já é suficiente. Faça com carinho.",
+ "Cada não de hoje ensina o sim de amanhã.",
+];
+const ELOGIOS_TODOS = ["No ritmo da meta","Fórmulas em alta","Marca própria em alta","Revenda em alta","Rejeição baixa","Caixa em dia","Sem pendências","Acima do mês passado"];
+const COMO_GANHAR = {"No ritmo da meta":"projetar 100% ou mais da meta do mês","Fórmulas em alta":"projetar 100% ou mais da meta de fórmulas","Marca própria em alta":"projetar 100% ou mais da meta de marca própria","Revenda em alta":"projetar 100% ou mais da meta de revenda","Rejeição baixa":"ter 30% ou menos de orçamentos rejeitados","Caixa em dia":"não deixar venda do último dia sem passar no caixa","Sem pendências":"não ter nenhuma venda esperando para passar no caixa","Acima do mês passado":"projetar um % maior do que você fechou no mês passado"};
+const diaDoAno = () => { const d = new Date(); return Math.floor((d - new Date(d.getFullYear(),0,0)) / 864e5); };
+const dm = s => s ? s.slice(8,10)+"/"+s.slice(5,7) : "";
+const tit = t => `<div class="canal-h"><span>${esc(t)}</span></div>`;
+const STAR = `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3L2.9 9.4l6.4-.7z" fill="currentColor"/></svg>`;
+const CHK = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function mesesBarras(meses){
+  if(!meses || !meses.length) return "";
+  const mx = Math.max(1, ...meses.map(m=>m.pct||0));
+  return `<div class="anbars">${meses.map(m=>`<div class="anbar${m.atual?" cur":""}"><span>${pct0(m.pct)}</span><i style="height:${Math.max(6,Math.round((m.pct||0)/mx*90))}px"></i><small>${esc(m.mes)}${m.atual?" (agora)":""}</small></div>`).join("")}</div>`;
+}
+function telaAnaliseVend(){
+  const an = sessao.analise;
+  const v = VERSOS[diaDoAno() % VERSOS.length];
+  let h = `<div class="card an anverso"><span class="anlbl">Palavra do dia</span><p>“${esc(v[0])}”</p><small>${esc(v[1])}</small></div>`;
+  const fr = FRASES[diaDoAno() % FRASES.length];
+  const ap = an && an.aprov > 0 ? ` Você já teve ${an.aprov} ${an.aprov>1?"orçamentos aprovados":"orçamento aprovado"} este mês: cada um é alguém cuidando melhor da saúde.` : "";
+  h += `<div class="card an anfrase">${tit("Para hoje")}<p>${esc(fr)}${esc(ap)}</p></div>`;
+  if(!an){ return h + `<div class="card an vazio">Seus pontos fortes e elogios aparecem aqui assim que seus números do mês forem lançados.</div>`; }
+  h += `<div class="card an">${tit("Seus pontos fortes")}<div class="anfortes">${(an.fortes||[]).map(f=>`<div class="anf"><span class="anchk">${CHK}</span><div><b>${esc(f.t)}</b><span>${esc(f.d)}</span></div></div>`).join("") || `<p class="muted">Continue firme: seus pontos fortes aparecem aqui conforme o mês avança.</p>`}</div></div>`;
+  const ant = (an.meses||[]).filter(m=>!m.atual && m.pct!=null).slice(-1)[0];
+  const dif = ant && an.pct.tot!=null ? Math.round((an.pct.tot - ant.pct)*100) : null;
+  h += `<div class="card an">${tit("Seu progresso")}<div class="anres"><b>${pct0(an.pct.tot)}</b><span>da meta projetada${dif!=null?(dif>=0?`, ${dif} pontos acima de ${esc(ant.mes.toLowerCase())}`:`. Em ${esc(ant.mes.toLowerCase())} você fechou ${pct0(ant.pct)}: dá para chegar lá`):""}</span></div>${mesesBarras(an.meses)}<small class="muted">Você comparada com você mesma, mês a mês.</small></div>`;
+  const col = an.elogios || [];
+  const falta = ELOGIOS_TODOS.filter(n=>!(an.hoje||[]).includes(n));
+  h += `<div class="card an"><div class="anel-top">${tit("Seus elogios")}${an.seq>1?`<span class="anseq">${an.seq} dias seguidos com o caixa em dia</span>`:""}</div>
+    <div class="anres"><b>${an.mesElogios||0}</b><span>${(an.mesElogios||0)===1?"elogio colecionado":"elogios colecionados"} este mês</span></div>
+    <div class="angrid">${col.slice(0,12).map(e=>`<div class="anbadge"><span class="anmed">${STAR}</span><b>${esc(e.n)}</b><small>${dm(e.d)}</small></div>`).join("")}${falta.slice(0, col.length ? (3 - Math.min(col.length,12)%3)%3 : 3).map(n=>`<div class="anbadge off"><span class="anmed">${STAR}</span><b>${esc(n)}</b><small>a conquistar</small></div>`).join("")}</div>
+    ${falta.length?`<details class="anfalta"><summary>Como ganhar mais elogios</summary><ul>${falta.map(n=>`<li><b>${esc(n)}</b>: ${esc(COMO_GANHAR[n]||"")}</li>`).join("")}</ul></details>`:""}
+    <small class="muted">A cada atualização você ganha um elogio por ponto conquistado. Eles ficam guardados com a data.</small></div>`;
+  return h;
+}
+let eqOrd = "prog";
+function telaEquipe(L){
+  const ps = (L.pessoas||[]).filter(p=>p.an && (p.canais||[]).reduce((t,c)=>t+((c.meta&&c.meta.tot)||0),0) > 0);
+  if(!ps.length) return "";
+  const delta = p => { const a = (p.an.meses||[]).filter(m=>!m.atual && m.pct!=null).slice(-1)[0]; return a && p.an.pct.tot!=null ? p.an.pct.tot - a.pct : null; };
+  const acima = ps.filter(p=>(p.an.pct.tot||0)>=1).length, sub = ps.filter(p=>(delta(p)||0)>0).length, el = ps.reduce((t,p)=>t+(p.an.hoje||[]).length,0);
+  const ord = [...ps].sort((a,b)=> eqOrd==="pct" ? (b.an.pct.tot||0)-(a.an.pct.tot||0) : eqOrd==="el" ? (b.an.mesElogios||0)-(a.an.mesElogios||0) : (delta(b)??-9)-(delta(a)??-9));
+  let h = `<div class="card an">${tit("Desempenho da equipe")}<div class="ankpi"><div><b style="color:var(--l1)">${acima} de ${ps.length}</b><span>no ritmo da meta</span></div><div><b style="color:var(--good)">${sub}</b><span>acima do mês passado</span></div><div><b style="color:var(--warn)">${el}</b><span>elogios na última atualização</span></div></div></div>`;
+  h += `<div class="anord">${[["prog","Mais progresso"],["pct","Maior %"],["el","Mais elogios"]].map(([k,n])=>`<button data-eqord="${k}" aria-pressed="${eqOrd===k}">${n}</button>`).join("")}</div>`;
+  h += ord.map(p=>{ const a=p.an, t=a.pct.tot, d=delta(p), ant=(a.meses||[]).filter(m=>!m.atual&&m.pct!=null).slice(-1)[0];
+    const canais = (p.canais||[]).map(c=>c.canal).filter(Boolean).join(" e ");
+    const prog = a.pend ? `<div class="anprog aten">Atenção: ${a.pend} ${a.pend>1?"vendas":"venda"} sem passar no caixa${a.pendDia?` (${a.pendDia} do último dia)`:""}</div>`
+      : d!=null ? `<div class="anprog">${d>=0?"Subiu":"Caiu"} de ${pct0(ant.pct)} em ${esc(ant.mes.toLowerCase())} para ${pct0(t)} projetado agora</div>` : "";
+    return `<div class="card an ancard"><div class="antop"><div><b class="annome">${esc(p.pessoa)}</b><span class="muted">${canais?esc(canais)+" · ":""}${a.mesElogios||0} ${(a.mesElogios||0)===1?"elogio":"elogios"} no mês</span></div><b class="anpct ${t!=null&&t<.8?"baixo":""}">${pct0(t)}</b></div>
+      <div class="anbar2"><i style="width:${Math.min(100,Math.round((t||0)*100))}%" class="${t!=null&&t<.8?"baixo":""}"></i></div>
+      ${(a.fortes||[]).length?`<span class="anlbl2">Pontos fortes</span><div class="anchips">${a.fortes.map(f=>`<span>${esc(f.t)}</span>`).join("")}</div>`:""}${prog}</div>`; }).join("");
+  return h;
+}
 function telaAnalises(L){
   const H = L.hist||[];
   if(H.length<2) return `<div class="card vazio">Ainda não há meses anteriores suficientes para analisar esta loja.</div>`;
@@ -797,6 +928,7 @@ function ligar(){
     cb.closest(".nr").classList.toggle("feito", cb.checked);
   });
   app.querySelectorAll("[data-aba]").forEach(b=>b.onclick=()=>{aba=b.dataset.aba;render();});
+  app.querySelectorAll("[data-eqord]").forEach(b=>b.onclick=()=>{eqOrd=b.dataset.eqord;render();});
   app.querySelectorAll("[data-rj]").forEach(tr=>{const t=()=>{rjAberto = rjAberto===tr.dataset.rj?null:tr.dataset.rj; render();}; tr.onclick=t; tr.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();t();}};});
   app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{lojaSel=+b.dataset.i;render();});
   app.querySelectorAll("[data-ord]").forEach(b=>b.onclick=()=>{ordem=b.dataset.ord;render();});
