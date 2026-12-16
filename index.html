@@ -12,7 +12,7 @@
   --bg:#f2f4f3; --surface:#ffffff; --ink:#15201d; --muted:#5f6d69; --line:#dde3e1; --track:#e7ecea;
   --good:#1d7a46; --good-bg:#e2f3e8; --warn:#9a6200; --warn-bg:#fcefd6; --bad:#b23a2e; --bad-bg:#fbe4e1;
   /* loja (padrão = Matriz) */
-  --l1:#0e5f63; --l2:#f28c28; --l3:#f6c445; --hdr:#0e5f63; --on-hdr:#ffffff;
+  --l1:#006465; --l2:#55A38B; --l3:#A4C9B8; --hdr:#00807A; --on-hdr:#ffffff;
   --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
   --f-body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
 }
@@ -23,7 +23,7 @@
   --bg:#0f1413; --surface:#171e1c; --ink:#e6eeeb; --muted:#97a6a2; --line:#2a3431; --track:#26302d;
   --good:#6fd39a; --good-bg:#17331f; --warn:#f0bb5a; --warn-bg:#3a2c11; --bad:#f08a7e; --bad-bg:#3d1f1b; color-scheme:dark}
 /* cores de cada loja (das planilhas) */
-[data-loja="palmas"]{--l1:#0e5f63;--l2:#f28c28;--l3:#f6c445;--hdr:#0e5f63}
+[data-loja="palmas"]{--l1:#006465;--l2:#55A38B;--l3:#A4C9B8;--hdr:#00807A}
 [data-loja="teotonio"]{--l1:#1f4fa0;--l2:#3d8bd9;--l3:#9cc6f0;--hdr:#1f4fa0}
 [data-loja="guarai"]{--l1:#d2601a;--l2:#f2a516;--l3:#fbd46b;--hdr:#d2601a}
 [data-loja="lem"]{--l1:#4a5560;--l2:#2f6db5;--l3:#3c9a5f;--hdr:#c62f2f}
@@ -158,8 +158,8 @@ main .inner{display:flex;flex-direction:column;gap:18px}
 .orc-item .big{font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1;color:var(--bad)}
 .orc-item small{color:var(--muted);font-size:.8rem}
 .orc-lbl{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.rejbar{height:8px;border-radius:99px;background:#1fae57;overflow:hidden}
-.rejbar i{display:block;height:100%;background:var(--bad)}
+.rejbar{height:8px;border-radius:99px;background:#92E6A7;overflow:hidden}
+.rejbar i{display:block;height:100%;background:#E57373}
 .aguarda{font-size:.82rem;color:var(--muted);background:var(--track);border-radius:10px;padding:10px 12px}
 
 /* consultoras (farmacêutica) */
@@ -490,7 +490,7 @@ function telaLogin(msg){
   document.documentElement.removeAttribute("data-loja");
   let ult = ""; try{ ult = localStorage.getItem("ind-login")||""; }catch(e){}
   app.innerHTML = `<div class="login pad" data-loja="palmas">
-    <div class="stripes"><i style="background:#0e5f63"></i><i style="background:#f28c28"></i><i style="background:#f6c445"></i><i style="background:#1f4fa0"></i><i style="background:#c62f2f"></i></div>
+    <div class="stripes"><i style="background:#006465"></i><i style="background:#55A38B"></i><i style="background:#A4C9B8"></i><i style="background:#1f4fa0"></i><i style="background:#c62f2f"></i></div>
     <div class="brand">${logo} Indicadores de vendas</div>
     <h1>Entre para ver seus números</h1>
     <form class="card" id="f" autocomplete="on">
