@@ -156,7 +156,7 @@ main .inner{display:flex;flex-direction:column;gap:18px}
 .orc-item .big{font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1;color:var(--bad)}
 .orc-item small{color:var(--muted);font-size:.8rem}
 .orc-lbl{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.rejbar{height:8px;border-radius:99px;background:var(--good-bg);overflow:hidden}
+.rejbar{height:8px;border-radius:99px;background:#1fae57;overflow:hidden}
 .rejbar i{display:block;height:100%;background:var(--bad)}
 .aguarda{font-size:.82rem;color:var(--muted);background:var(--track);border-radius:10px;padding:10px 12px}
 
@@ -176,8 +176,8 @@ main .inner{display:flex;flex-direction:column;gap:18px}
 .cn{font-size:.72rem;color:var(--muted);font-weight:600}
 .rjt td:nth-child(n+2),.rjt th:nth-child(n+2){text-align:right}
 .olist{display:flex;flex-direction:column;margin-top:4px;max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
-.olist div{display:grid;grid-template-columns:auto 1fr auto;white-space:nowrap;gap:10px;align-items:baseline;padding:8px 10px;border-bottom:1px solid var(--line);font-size:.84rem;font-variant-numeric:tabular-nums}
-.olist div:last-child{border-bottom:0}
+.olist>div{display:grid;grid-template-columns:auto 1fr auto;white-space:nowrap;gap:10px;align-items:baseline;padding:8px 10px;border-bottom:1px solid var(--line);font-size:.84rem;font-variant-numeric:tabular-nums}
+.olist>div:last-child{border-bottom:0}
 .olist .cli{grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;white-space:normal;font-size:.8rem}
 .olist .cli span:first-child{font-weight:600}
 .olist .cli a{color:var(--l1);text-underline-offset:2px}
@@ -227,7 +227,13 @@ tr.tot td{font-weight:700;border-bottom:0}
 .jrow{display:flex;align-items:center;gap:10px}
 .jbtn{border:0;border-radius:8px;padding:6px 14px;background:var(--ink);color:var(--surface);font:inherit;cursor:pointer}
 .jbtn:disabled{opacity:.6}
-.rejed{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px;padding:8px;border:1px dashed var(--line);border-radius:10px}
+.rejed{grid-column:1/-1;min-width:0;white-space:normal;display:flex;flex-direction:column;gap:6px;margin:4px 0 2px;padding:8px;border:1px dashed var(--line);border-radius:10px}
+.rejed select{width:100%;box-sizing:border-box}
+.rejver{grid-column:1/-1;white-space:normal;font-size:.8rem;margin:2px 0;padding:6px 8px;border-radius:8px;background:var(--surface-2,rgba(0,0,0,.04))}
+.rejver b{font-family:inherit}
+.rjt td[colspan]{white-space:normal;padding-left:0;padding-right:0}
+.rjt .olist>div{white-space:normal;grid-template-columns:auto 1fr;}
+.rjt .olist>div>span:nth-of-type(2){grid-column:1/-1}
 .rejed select{padding:6px 8px;font:inherit;background:var(--surface);color:inherit;border:1px solid var(--line);border-radius:8px}
 .rejed textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;background:var(--surface);color:inherit}
 </style>
@@ -274,7 +280,7 @@ async function carregarAberturas(){
 let rejsSalvos = new Map();
 async function carregarRejs(){
   if(!sbOk) return;
-  const {data, error} = await sb.from("justificativas_rejeitados").select("filial_origem,nr_orcamento,motivo,texto,retomar_em,resolvido");
+  const {data, error} = await sb.from("justificativas_rejeitados").select("login,filial_origem,nr_orcamento,motivo,texto,retomar_em,resolvido");
   rejsSalvos = new Map(error ? [] : (data||[]).map(r => [r.filial_origem+"|"+r.nr_orcamento, r]));
 }
 const MOTIVOS_REJ = ["Preço","Vai pensar","Sem resposta","Comprou em outro lugar","Prazo de entrega","Falta de receita","Outro"];
@@ -289,6 +295,12 @@ function dataProximo(k){
 function rejEditor(fk, nrb){
   const s = rejsSalvos.get(fk+"|"+nrb) || {};
   return `<div class="rejed" data-fk="${esc(fk)}" data-nrb="${esc(nrb)}"><select class="rmot" aria-label="Motivo"><option value="">Motivo…</option>${MOTIVOS_REJ.map(m=>`<option${s.motivo===m?" selected":""}>${esc(m)}</option>`).join("")}</select><select class="rprox" aria-label="Próximo passo"><option value="">Próximo passo…</option>${PROXIMOS_REJ.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select><textarea rows="2" maxlength="500" class="rtxt" placeholder="Opcional: o que o cliente disse">${esc(s.texto||"")}</textarea><div class="jrow"><button class="jbtn" data-rsave>Salvar</button><span class="jmsg muted">${s.motivo?"Salvo: "+esc(s.motivo)+(s.retomar_em?" · retomar em "+esc(s.retomar_em.split("-").reverse().join("/")):s.resolvido?" · encerrado":""):""}</span></div></div>`;
+}
+function rejVer(fk, nrb){
+  const s = rejsSalvos.get(fk+"|"+nrb);
+  if(!s || !s.motivo) return `<p class="rejver muted">Sem motivo anotado</p>`;
+  const quando = s.retomar_em ? " · retomar em "+esc(s.retomar_em.split("-").reverse().join("/")) : s.resolvido ? " · encerrado" : "";
+  return `<p class="rejver"><b>Motivo: ${esc(s.motivo)}</b>${quando}${s.login?` · ${esc(s.login)}`:""}${s.texto?`<br>${esc(s.texto)}`:""}</p>`;
 }
 async function salvarRej(box, msg, btn){
   const motivo = box.querySelector(".rmot").value, prox = box.querySelector(".rprox").value;
@@ -409,7 +421,7 @@ const cliOrc = o => {
 const listaOrc = (orcs, ed) => {
   if(!orcs||!orcs.length) return "";
   const vistos = new Set();
-  const edOrc = (o, fk, v) => { const nb = String(o.nr).split("-")[0]; if(!fk || !sbOk || v.has(nb)) return ""; v.add(nb); return rejEditor(fk, nb); };
+  const edOrc = (o, fk, v) => { const nb = String(o.nr).split("-")[0]; if(!fk || !sbOk || v.has(nb)) return ""; v.add(nb); return sessao.tipo==="consultora" ? rejEditor(fk, nb) : rejVer(fk, nb); };
   const sem = {};
   for(const o of orcs){ const s = semanaDe(o.data); (sem[s.chave] = sem[s.chave] || {rotulo:s.rotulo, itens:[]}).itens.push(o); }
   return Object.keys(sem).sort((a,b)=>b-a).map(k => {
@@ -510,8 +522,8 @@ const abasHtml = () => `<div class="abas${sessao.tipo!=="consultora"?" a4":""}" 
 
 let rjAberto = null;
 function linhasRej(lista){
-  return lista.map(([nome, canal, v, orcs])=>{const t=v.efet?v.rej/v.efet:null; const id=nome+"|"+canal;
-    const det = orcs&&orcs.length&&rjAberto===id ? `<tr><td colspan="5">${listaOrc(orcs)}</td></tr>` : "";
+  return lista.map(([nome, canal, v, orcs, fk])=>{const t=v.efet?v.rej/v.efet:null; const id=nome+"|"+canal;
+    const det = orcs&&orcs.length&&rjAberto===id ? `<tr><td colspan="5">${listaOrc(orcs, fk||null)}</td></tr>` : "";
     return `<tr${orcs&&orcs.length?` class="rjrow" data-rj="${esc(id)}" tabindex="0"`:""}><td>${esc(nome)}${canal?`<span class="cn"> ${canal}</span>`:""}</td><td>${v.efet}</td><td>${v.efet-v.rej}</td><td><b style="color:var(--bad)">${v.rej}</b></td><td><span class="pill ${t==null?"nd":t<=.3?"ok":t<=.45?"med":"baixo"}">${pct0(t)}</span></td></tr>` + det;}).join("");
 }
 const tabRej = (corpo) => `<div class="tbl-wrap"><table class="rjt"><thead><tr><th></th><th>Feitos</th><th>Aprov.</th><th>Rejeit.</th><th>% rej.</th></tr></thead><tbody>${corpo}</tbody></table></div>`;
@@ -647,7 +659,7 @@ function telaGestao(){
     for(const p of L.pessoas){ if(!p.rej) continue;
       const cs = Object.entries(p.rej.canais||{});
       const ls = p.rej.lista||{};
-      if(cs.length) cs.forEach(([c,v])=>lin.push([p.pessoa,c,v,ls[c]])); else lin.push([p.pessoa,"",p.rej,ls[""]]); }
+      if(cs.length) cs.forEach(([c,v])=>lin.push([p.pessoa,c,v,ls[c],L.slug+"|"+(c||"geral")])); else lin.push([p.pessoa,"",p.rej,ls[""],L.slug+"|geral"]); }
     lin.sort((a,b)=>b[2].rej-a[2].rej);
     const totLoja = L.orc && L.orc.length ? tabRej(L.orc.map(o=>[o.canal==="geral"?"Loja toda":"Loja "+o.canal.toUpperCase(),"",o]).map(x=>linhasRej([x])).join("")) : "";
     h += `${totLoja?`<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="canal-h"><span>Total da loja no mês</span></div>${totLoja}</div>`:""}
