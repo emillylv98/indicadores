@@ -230,6 +230,7 @@ tr.tot td{font-weight:700;border-bottom:0}
 .jbtn{border:0;border-radius:8px;padding:6px 14px;background:var(--ink);color:var(--surface);font:inherit;cursor:pointer}
 .jbtn:disabled{opacity:.6}
 .abre{font-size:.85rem;color:var(--muted,#5b6b6b)}.abre summary{cursor:pointer;padding:4px 0}.abre ul,.abre p{margin:4px 0 6px 18px;padding:0;font-size:.82rem}.abre li{padding:1px 0}
+.rjc{display:block;font-size:.75rem}
 .jcount{font-weight:600;color:var(--l1);text-transform:none;letter-spacing:0}
 .rejed{grid-column:1/-1;min-width:0;white-space:normal;display:flex;flex-direction:column;gap:6px;margin:4px 0 2px;padding:8px;border:1px dashed var(--line);border-radius:10px}
 .rejed select{width:100%;box-sizing:border-box}
@@ -528,7 +529,7 @@ let rjAberto = null;
 function linhasRej(lista){
   return lista.map(([nome, canal, v, orcs, fk])=>{const t=v.efet?v.rej/v.efet:null; const id=nome+"|"+canal;
     const det = orcs&&orcs.length&&rjAberto===id ? `<tr><td colspan="5">${listaOrc(orcs, fk||null)}</td></tr>` : "";
-    return `<tr${orcs&&orcs.length?` class="rjrow" data-rj="${esc(id)}" tabindex="0"`:""}><td>${esc(nome)}${canal?`<span class="cn"> ${canal}</span>`:""}</td><td>${v.efet}</td><td>${v.efet-v.rej}</td><td><b style="color:var(--bad)">${v.rej}</b></td><td><span class="pill ${t==null?"nd":t<=.3?"ok":t<=.45?"med":"baixo"}">${pct0(t)}</span></td></tr>` + det;}).join("");
+    return `<tr${orcs&&orcs.length?` class="rjrow" data-rj="${esc(id)}" tabindex="0"`:""}><td>${esc(nome)}${canal?`<span class="cn"> ${canal}</span>`:""}${fk&&sbOk&&sessao.tipo!=="consultora"&&orcs&&orcs.length?(()=>{const n=new Set(orcs.map(o=>String(o.nr).split("-")[0]).filter(nb=>{const r=rejsSalvos.get(fk+"|"+nb);return r&&r.motivo;})).size;return `<span class="jcount rjc">${n} ${n===1?"justificado":"justificados"}</span>`;})():""}</td><td>${v.efet}</td><td>${v.efet-v.rej}</td><td><b style="color:var(--bad)">${v.rej}</b></td><td><span class="pill ${t==null?"nd":t<=.3?"ok":t<=.45?"med":"baixo"}">${pct0(t)}</span></td></tr>` + det;}).join("");
 }
 const tabRej = (corpo) => `<div class="tbl-wrap"><table class="rjt"><thead><tr><th></th><th>Feitos</th><th>Aprov.</th><th>Rejeit.</th><th>% rej.</th></tr></thead><tbody>${corpo}</tbody></table></div>`;
 
