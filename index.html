@@ -92,6 +92,17 @@ main .inner{display:flex;flex-direction:column;gap:18px}
 .motiv{border-left:4px solid var(--good);background:var(--good-bg)}
 .motiv-h{font-weight:700;color:var(--good)}
 .motiv p{margin:4px 0 0}
+.vit{border:1px solid var(--good);background:var(--good-bg);display:flex;flex-direction:column;gap:6px}
+.vit-h{display:flex;align-items:center;gap:10px}
+.vit-h .ico{font-size:1.9rem;line-height:1}
+.vit-h b{font-family:var(--f-display);font-size:clamp(1.15rem,5vw,1.45rem);line-height:1.15;color:var(--good);letter-spacing:-.01em}
+.vit p{margin:0}
+.vit-dias{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.vit-dias span{font-size:.8rem;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px}
+.rec-dia{border-bottom:1px solid var(--line);padding:6px 0}
+.rec-dia:last-child{border-bottom:0}
+.rec-dia>summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;list-style:none}
+.rec-dia ul{margin:6px 0 2px;padding-left:18px}
 .dq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .dq div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .dq span{font-size:.78rem;color:var(--muted)}
@@ -256,6 +267,20 @@ tr.tot td{font-weight:700;border-bottom:0}
 .anbadge b{font-size:.78rem;line-height:1.25}.anbadge small{font-size:.7rem;color:var(--muted)}
 .anmed{width:42px;height:42px;border-radius:50%;background:var(--l1);color:#92E6A7;display:grid;place-items:center}
 .anbadge.off{background:var(--track)}.anbadge.off .anmed{background:#c9d1ce;color:#fff}.anbadge.off b{color:var(--muted)}
+.anbadge.nv{background:var(--surface);border:1px solid var(--line)}
+.nv .anmed{background:none;width:60px;height:60px;overflow:visible}
+.st3{width:58px;height:58px;overflow:visible}
+.st3 .sp{opacity:0;transform-box:fill-box;transform-origin:center}
+.nv1{--lvc:#d9c58f}.nv1 .st3{filter:saturate(.3) brightness(1.12) contrast(.85)}
+.nv2{--lvc:#e4bb4a}.nv2 .st3{filter:saturate(.6) brightness(1.06)}
+.nv3{--lvc:#eba70a}.nv3 .st3{filter:saturate(.9) drop-shadow(0 1px 2px rgba(150,100,0,.35))}
+.nv4{--lvc:#d98e00}.nv4 .st3{filter:drop-shadow(0 0 4px rgba(255,200,0,.7))}.nv4 .sp1{opacity:1}
+.nv5{--lvc:#c77d00;background:linear-gradient(160deg,#fffaf0,#fff1c4)!important;border-color:#f2c94c!important}
+.nv5 .st3{filter:drop-shadow(0 0 8px rgba(255,200,0,.95)) drop-shadow(0 0 2px #fff)}.nv5 .sp{opacity:1;animation:pisca 2.4s ease-in-out infinite}.nv5 .sp2{animation-delay:1.2s}
+@keyframes pisca{0%,100%{opacity:.35;scale:.7}50%{opacity:1;scale:1.15}}
+@media (prefers-reduced-motion:reduce){.nv5 .sp{animation:none;opacity:1}}
+.nvdots{display:flex;gap:3px}.nvdots i{width:6px;height:6px;border-radius:50%;background:var(--track)}.nvdots i.on{background:var(--lvc)}
+.nvfalta{font-size:.66rem;color:var(--muted);line-height:1.2}
 .anfalta summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--l1)}.anfalta ul{margin:6px 0 0 18px;padding:0;font-size:.85rem;color:var(--muted)}
 .ankpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ankpi div{background:var(--track);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .ankpi b{font-family:var(--f-display);font-weight:800;font-size:1.25rem}.ankpi span{font-size:.72rem;color:var(--muted);line-height:1.3}
@@ -487,6 +512,26 @@ const listaOrc = (orcs, ed) => {
   }).join("");
 };
 // progresso da própria consultora: compara as duas últimas semanas fechadas (reforço positivo, sem comparar com colegas)
+const plCli = n => n===1 ? "1 cliente recuperado" : `${n} clientes recuperados`;
+const FRASES_VIT = ["Isso é atendimento que faz diferença.","Persistência que vira venda. Parabéns!","Cliente que volta é cliente bem cuidado.","Seu retorno ao cliente fez a diferença.","Mais uma conquista para a sua meta."];
+const vitoria = rej => {
+  const r = rej && rej.rec; if(!r || !r.length) return "";
+  const u = r[0], tot = r.reduce((a,x)=>a+x.n,0), vt = r.reduce((a,x)=>a+x.v,0);
+  const fr = FRASES_VIT[(u.n + u.d.length) % FRASES_VIT.length];
+  return `<div class="card vit"><div class="vit-h"><span class="ico" aria-hidden="true">🏆</span><b>Vitória! ${plCli(u.n)} em ${esc(u.d)}</b></div>
+    <p>Orçamentos que estavam nos seus rejeitados viraram venda${u.v?`: <b class="num">R$ ${brl(u.v)}</b>`:""}. ${fr}</p>
+    ${r.length>1?`<p class="muted" style="font-size:.85rem">No mês: <b>${plCli(tot)}</b>${vt?`, R$ ${brl(vt)}`:""}.</p><div class="vit-dias">${r.slice(1).map(x=>`<span>${esc(x.d)}: ${x.n}</span>`).join("")}</div>`:""}</div>`;
+};
+const recGestao = L => {
+  const dias = [], por = {};
+  for(const p of L.pessoas){ const r = p.rej && p.rej.rec; if(!r) continue;
+    for(const x of r){ if(!por[x.d]){ por[x.d] = {n:0, v:0, ps:[]}; dias.push(x.d); } const d = por[x.d]; d.n += x.n; d.v += x.v; d.ps.push([p.pessoa, x.n]); } }
+  if(!dias.length) return "";
+  return `<div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>🏆 Clientes recuperados por dia</span></div>
+    <span class="muted" style="font-size:.8rem">Orçamentos que saíram da lista de rejeitados de um relatório para o outro (viraram venda). Toque no dia para ver quem recuperou.</span>
+    ${dias.map((d,i)=>{ const x = por[d]; x.ps.sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR"));
+      return `<details class="rec-dia"${i===0?" open":""}><summary><b>${esc(d)}</b><span>${plCli(x.n)} · <span class="num">R$ ${brl(x.v)}</span></span></summary><ul>${x.ps.map(([n,c])=>`<li>${esc(n)}: ${c}</li>`).join("")}</ul></details>`; }).join("")}</div>`;
+};
 const motivacao = rej => {
   if(!rej || !rej.lista) return "";
   const pa = (sessao.atualizado||"").slice(0,10).split("/").map(Number);
@@ -648,7 +693,7 @@ function telaConsultora(){
   if(aba==="an"){ app.innerHTML = h + telaAnaliseVend() + `</div></main>`; ligar(); return; }
   if(aba==="rej"){
     let tem = false;
-    for(const L of visiveis){ if(L.rej){ tem = true; h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">${lojas.length>1?`<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`:""}${motivacao(L.rej)}${blocoRej(L.rej, "Seus orçamentos rejeitados", L.slug)}</section>`; } }
+    for(const L of visiveis){ if(L.rej){ tem = true; h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">${lojas.length>1?`<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`:""}${vitoria(L.rej)}${motivacao(L.rej)}${blocoRej(L.rej, "Seus orçamentos rejeitados", L.slug)}</section>`; } }
     if(!tem) h += `<div class="card vazio">Ainda não há orçamentos rejeitados registrados para você.</div>`;
     app.innerHTML = h + `</div></main>`; ligar(); return;
   }
@@ -722,7 +767,7 @@ function telaGestao(){
       if(cs.length) cs.forEach(([c,v])=>lin.push([p.pessoa,c,v,ls[c],L.slug+"|"+(c||"geral")])); else lin.push([p.pessoa,"",p.rej,ls[""],L.slug+"|geral"]); }
     lin.sort((a,b)=>b[2].rej-a[2].rej);
     const totLoja = L.orc && L.orc.length ? tabRej(L.orc.map(o=>[o.canal==="geral"?"Loja toda":"Loja "+o.canal.toUpperCase(),"",o]).map(x=>linhasRej([x])).join("")) : "";
-    h += `${totLoja?`<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="canal-h"><span>Total da loja no mês</span></div>${totLoja}</div>`:""}
+    h += `${totLoja?`<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="canal-h"><span>Total da loja no mês</span></div>${totLoja}</div>`:""}${recGestao(L)}
       <div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="canal-h"><span>Por consultora${per?` · ${esc(per)}`:""}</span></div><span class="muted" style="font-size:.8rem">Toque no nome para ver os números dos orçamentos</span>
       ${lin.length?tabRej(linhasRej(lin)):`<p class="aguarda">Ainda sem o relatório de rejeitados desta loja.</p>`}</div></div></main>`;
     app.innerHTML = h; ligar(); return;
@@ -818,12 +863,14 @@ const FRASES = [
  "O seu melhor de hoje já é suficiente. Faça com carinho.",
  "Cada não de hoje ensina o sim de amanhã.",
 ];
-const ELOGIOS_TODOS = ["No ritmo da meta","Fórmulas em alta","Marca própria em alta","Revenda em alta","Rejeição baixa","Caixa em dia","Sem pendências","Acima do mês passado"];
-const COMO_GANHAR = {"No ritmo da meta":"projetar 100% ou mais da meta do mês","Fórmulas em alta":"projetar 100% ou mais da meta de fórmulas","Marca própria em alta":"projetar 100% ou mais da meta de marca própria","Revenda em alta":"projetar 100% ou mais da meta de revenda","Rejeição baixa":"ter 30% ou menos de orçamentos rejeitados","Caixa em dia":"não deixar venda do último dia sem passar no caixa","Sem pendências":"não ter nenhuma venda esperando para passar no caixa","Acima do mês passado":"projetar um % maior do que você fechou no mês passado"};
+const ELOGIOS_TODOS = ["No ritmo da meta","Fórmulas em alta","Marca própria em alta","Revenda em alta","Rejeição baixa","Caixa em dia","Sem pendências","Acima do mês passado","Cliente recuperado"];
+const COMO_GANHAR = {"No ritmo da meta":"projetar 100% ou mais da meta do mês","Fórmulas em alta":"projetar 100% ou mais da meta de fórmulas","Marca própria em alta":"projetar 100% ou mais da meta de marca própria","Revenda em alta":"projetar 100% ou mais da meta de revenda","Rejeição baixa":"ter 30% ou menos de orçamentos rejeitados","Caixa em dia":"não deixar venda do último dia sem passar no caixa","Sem pendências":"não ter nenhuma venda esperando para passar no caixa","Acima do mês passado":"projetar um % maior do que você fechou no mês passado","Cliente recuperado":"ter um orçamento rejeitado que virou venda"};
+const NIVEIS_MED = [1,3,6,10,15]; // dias no mês para cada nível (igual ao gerar_app.py);
 const diaDoAno = () => { const d = new Date(); return Math.floor((d - new Date(d.getFullYear(),0,0)) / 864e5); };
 const dm = s => s ? s.slice(8,10)+"/"+s.slice(5,7) : "";
 const tit = t => `<div class="canal-h"><span>${esc(t)}</span></div>`;
 const STAR = `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3L2.9 9.4l6.4-.7z" fill="currentColor"/></svg>`;
+const STAR3D = `<svg class="st3" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="sg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffe066"/><stop offset="1" stop-color="#f4b400"/></linearGradient><linearGradient id="sg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset=".5" stop-color="#f2b705"/><stop offset="1" stop-color="#d18f00"/></linearGradient><linearGradient id="sg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5c93a"/><stop offset=".55" stop-color="#d99a00"/><stop offset="1" stop-color="#a86c00"/></linearGradient><linearGradient id="sg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d49500"/><stop offset=".55" stop-color="#9a6200"/><stop offset="1" stop-color="#6e4300"/></linearGradient><radialGradient id="sgl"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#fff6c8" stop-opacity=".6"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient><radialGradient id="sgs"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff3b0"/><stop offset="1" stop-color="#f2b705"/></radialGradient></defs><ellipse cx="50" cy="96" rx="26" ry="3" fill="#000" opacity=".12"/><path d="M50.0,54.0 L38.8,38.6 L50.0,7.0Z" fill="url(#sg3)"/><path d="M50.0,54.0 L50.0,7.0 L61.2,38.6Z" fill="url(#sg1)"/><path d="M50.0,54.0 L61.2,38.6 L94.7,39.5Z" fill="url(#sg2)"/><path d="M50.0,54.0 L94.7,39.5 L68.1,59.9Z" fill="url(#sg0)"/><path d="M50.0,54.0 L68.1,59.9 L77.6,92.0Z" fill="url(#sg1)"/><path d="M50.0,54.0 L77.6,92.0 L50.0,73.0Z" fill="url(#sg0)"/><path d="M50.0,54.0 L50.0,73.0 L22.4,92.0Z" fill="url(#sg1)"/><path d="M50.0,54.0 L22.4,92.0 L31.9,59.9Z" fill="url(#sg2)"/><path d="M50.0,54.0 L31.9,59.9 L5.3,39.5Z" fill="url(#sg1)"/><path d="M50.0,54.0 L5.3,39.5 L38.8,38.6Z" fill="url(#sg3)"/><path d="M50,7 L61.2,38.6 L94.7,39.5 L68.1,59.9 L77.6,92 L50,73 L22.4,92 L31.9,59.9 L5.3,39.5 L38.8,38.6Z" fill="none" stroke="#8a5a00" stroke-width=".9" stroke-linejoin="round"/><path d="M50,54 L50,7 M50,54 L94.7,39.5 M50,54 L77.6,92 M50,54 L22.4,92 M50,54 L5.3,39.5" stroke="#fff6c8" stroke-width=".8" opacity=".75"/><circle cx="46" cy="44" r="13" fill="url(#sgl)"/><path class="sp sp1" transform="translate(84 14) scale(1.1)" d="M0,-10 C.9,-2.2 2.2,-.9 10,0 C2.2,.9 .9,2.2 0,10 C-.9,2.2 -2.2,.9 -10,0 C-2.2,-.9 -.9,-2.2 0,-10Z" fill="url(#sgs)"/><path class="sp sp2" transform="translate(14 82) scale(.7)" d="M0,-10 C.9,-2.2 2.2,-.9 10,0 C2.2,.9 .9,2.2 0,10 C-.9,2.2 -2.2,.9 -10,0 C-2.2,-.9 -.9,-2.2 0,-10Z" fill="url(#sgs)"/></svg>`;
 const CHK = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function mesesBarras(meses){
   if(!meses || !meses.length) return "";
@@ -842,13 +889,18 @@ function telaAnaliseVend(){
   const ant = (an.meses||[]).filter(m=>!m.atual && m.pct!=null).slice(-1)[0];
   const dif = ant && an.pct.tot!=null ? Math.round((an.pct.tot - ant.pct)*100) : null;
   h += `<div class="card an">${tit("Seu progresso")}<div class="anres"><b>${pct0(an.pct.tot)}</b><span>da meta projetada${dif!=null?(dif>=0?`, ${dif} pontos acima de ${esc(ant.mes.toLowerCase())}`:`. Em ${esc(ant.mes.toLowerCase())} você fechou ${pct0(ant.pct)}: dá para chegar lá`):""}</span></div>${mesesBarras(an.meses)}<small class="muted">Você comparada com você mesma, mês a mês.</small></div>`;
-  const col = an.elogios || [];
-  const falta = ELOGIOS_TODOS.filter(n=>!(an.hoje||[]).includes(n));
-  h += `<div class="card an"><div class="anel-top">${tit("Seus elogios")}${an.seq>1?`<span class="anseq">${an.seq} dias seguidos com o caixa em dia</span>`:""}</div>
-    <div class="anres"><b>${an.mesElogios||0}</b><span>${(an.mesElogios||0)===1?"elogio colecionado":"elogios colecionados"} este mês</span></div>
-    <div class="angrid">${col.slice(0,12).map(e=>`<div class="anbadge"><span class="anmed">${STAR}</span><b>${esc(e.n)}</b><small>${dm(e.d)}</small></div>`).join("")}${falta.slice(0, col.length ? (3 - Math.min(col.length,12)%3)%3 : 3).map(n=>`<div class="anbadge off"><span class="anmed">${STAR}</span><b>${esc(n)}</b><small>a conquistar</small></div>`).join("")}</div>
-    ${falta.length?`<details class="anfalta"><summary>Como ganhar mais elogios</summary><ul>${falta.map(n=>`<li><b>${esc(n)}</b>: ${esc(COMO_GANHAR[n]||"")}</li>`).join("")}</ul></details>`:""}
-    <small class="muted">A cada atualização você ganha um elogio por ponto conquistado. Eles ficam guardados com a data.</small></div>`;
+  const med = an.med || {};
+  const nivel = q => NIVEIS_MED.filter(t=>q>=t).length;
+  const meds = ELOGIOS_TODOS.map(n=>[n, med[n]||0]).sort((a,b)=>nivel(b[1])-nivel(a[1]) || b[1]-a[1]);
+  const conq = meds.filter(m=>m[1]>0).length;
+  const falta = ELOGIOS_TODOS.filter(n=>!med[n]);
+  h += `<div class="card an"><div class="anel-top">${tit("Suas medalhas do mês")}${an.seq>1?`<span class="anseq">${an.seq} dias seguidos com o caixa em dia</span>`:""}</div>
+    <div class="anres"><b>${conq}</b><span>de ${ELOGIOS_TODOS.length} medalhas conquistadas este mês</span></div>
+    <div class="angrid">${meds.map(([n,q])=>{ const lv = nivel(q), prox = NIVEIS_MED[lv];
+      if(!lv) return `<div class="anbadge off"><span class="anmed">${STAR}</span><b>${esc(n)}</b><small>a conquistar</small></div>`;
+      return `<div class="anbadge nv nv${lv}"><span class="anmed">${STAR3D}</span><b>${esc(n)}</b><span class="nvdots" aria-label="nível ${lv} de 5">${[1,2,3,4,5].map(k=>`<i class="${k<=lv?"on":""}"></i>`).join("")}</span><small>${lv===5?"nível máximo":`nível ${lv}`}</small>${prox?`<span class="nvfalta">${prox-q} ${prox-q>1?"dias":"dia"} para o nível ${lv+1}</span>`:""}</div>`; }).join("")}</div>
+    ${falta.length?`<details class="anfalta"><summary>Como ganhar as outras medalhas</summary><ul>${falta.map(n=>`<li><b>${esc(n)}</b>: ${esc(COMO_GANHAR[n]||"")}</li>`).join("")}</ul></details>`:""}
+    <small class="muted">Cada medalha sobe de nível a cada dia que você repete a conquista, e a estrela fica mais dourada. No dia 1º do mês elas recomeçam.</small></div>`;
   return h;
 }
 let eqOrd = "prog";
@@ -858,13 +910,13 @@ function telaEquipe(L){
   const delta = p => { const a = (p.an.meses||[]).filter(m=>!m.atual && m.pct!=null).slice(-1)[0]; return a && p.an.pct.tot!=null ? p.an.pct.tot - a.pct : null; };
   const acima = ps.filter(p=>(p.an.pct.tot||0)>=1).length, sub = ps.filter(p=>(delta(p)||0)>0).length, el = ps.reduce((t,p)=>t+(p.an.hoje||[]).length,0);
   const ord = [...ps].sort((a,b)=> eqOrd==="pct" ? (b.an.pct.tot||0)-(a.an.pct.tot||0) : eqOrd==="el" ? (b.an.mesElogios||0)-(a.an.mesElogios||0) : (delta(b)??-9)-(delta(a)??-9));
-  let h = `<div class="card an">${tit("Desempenho da equipe")}<div class="ankpi"><div><b style="color:var(--l1)">${acima} de ${ps.length}</b><span>no ritmo da meta</span></div><div><b style="color:var(--good)">${sub}</b><span>acima do mês passado</span></div><div><b style="color:var(--warn)">${el}</b><span>elogios na última atualização</span></div></div></div>`;
-  h += `<div class="anord">${[["prog","Mais progresso"],["pct","Maior %"],["el","Mais elogios"]].map(([k,n])=>`<button data-eqord="${k}" aria-pressed="${eqOrd===k}">${n}</button>`).join("")}</div>`;
+  let h = `<div class="card an">${tit("Desempenho da equipe")}<div class="ankpi"><div><b style="color:var(--l1)">${acima} de ${ps.length}</b><span>no ritmo da meta</span></div><div><b style="color:var(--good)">${sub}</b><span>acima do mês passado</span></div><div><b style="color:var(--warn)">${el}</b><span>conquistas na última atualização</span></div></div></div>`;
+  h += `<div class="anord">${[["prog","Mais progresso"],["pct","Maior %"],["el","Mais medalhas"]].map(([k,n])=>`<button data-eqord="${k}" aria-pressed="${eqOrd===k}">${n}</button>`).join("")}</div>`;
   h += ord.map(p=>{ const a=p.an, t=a.pct.tot, d=delta(p), ant=(a.meses||[]).filter(m=>!m.atual&&m.pct!=null).slice(-1)[0];
     const canais = (p.canais||[]).map(c=>c.canal).filter(Boolean).join(" e ");
     const prog = a.pend ? `<div class="anprog aten">Atenção: ${a.pend} ${a.pend>1?"vendas":"venda"} sem passar no caixa${a.pendDia?` (${a.pendDia} do último dia)`:""}</div>`
       : d!=null ? `<div class="anprog">${d>=0?"Subiu":"Caiu"} de ${pct0(ant.pct)} em ${esc(ant.mes.toLowerCase())} para ${pct0(t)} projetado agora</div>` : "";
-    return `<div class="card an ancard"><div class="antop"><div><b class="annome">${esc(p.pessoa)}</b><span class="muted">${canais?esc(canais)+" · ":""}${a.mesElogios||0} ${(a.mesElogios||0)===1?"elogio":"elogios"} no mês</span></div><b class="anpct ${t!=null&&t<.8?"baixo":""}">${pct0(t)}</b></div>
+    return `<div class="card an ancard"><div class="antop"><div><b class="annome">${esc(p.pessoa)}</b><span class="muted">${canais?esc(canais)+" · ":""}${Object.keys(a.med||{}).length} ${Object.keys(a.med||{}).length===1?"medalha":"medalhas"} no mês</span></div><b class="anpct ${t!=null&&t<.8?"baixo":""}">${pct0(t)}</b></div>
       <div class="anbar2"><i style="width:${Math.min(100,Math.round((t||0)*100))}%" class="${t!=null&&t<.8?"baixo":""}"></i></div>
       ${(a.fortes||[]).length?`<span class="anlbl2">Pontos fortes</span><div class="anchips">${a.fortes.map(f=>`<span>${esc(f.t)}</span>`).join("")}</div>`:""}${prog}</div>`; }).join("");
   return h;
