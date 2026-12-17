@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0e5f63"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Indicadores"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ebcrauhdvzbdnqzrsero.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0e5f63"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Indicadores"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
 <body>
 <title>Indicadores de Vendas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -281,7 +281,7 @@ tr.tot td{font-weight:700;border-bottom:0}
 
 <div id="app"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-2.120.1.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script>
 (function(){
 const SAL_ID = "indicadores-v1:";
@@ -335,7 +335,7 @@ function dataProximo(k){
 }
 function rejEditor(fk, nrb){
   const s = rejsSalvos.get(fk+"|"+nrb) || {};
-  return `<div class="rejed" data-fk="${esc(fk)}" data-nrb="${esc(nrb)}"><select class="rmot" aria-label="Motivo"><option value="">Motivo…</option>${MOTIVOS_REJ.map(m=>`<option${s.motivo===m?" selected":""}>${esc(m)}</option>`).join("")}</select><select class="rprox" aria-label="Próximo passo"><option value="">Próximo passo…</option>${PROXIMOS_REJ.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select><textarea rows="2" maxlength="500" class="rtxt" placeholder="Opcional: o que o cliente disse">${esc(s.texto||"")}</textarea><div class="jrow"><button class="jbtn" data-rsave>Salvar</button><span class="jmsg muted">${s.motivo?"Salvo: "+esc(s.motivo)+(s.retomar_em?" · retomar em "+esc(s.retomar_em.split("-").reverse().join("/")):s.resolvido?" · encerrado":""):""}</span></div></div>`;
+  return `<div class="rejed" data-fk="${esc(fk)}" data-nrb="${esc(nrb)}"><select class="rmot" aria-label="Motivo"><option value="">Motivo…</option>${MOTIVOS_REJ.map(m=>`<option${s.motivo===m?" selected":""}>${esc(m)}</option>`).join("")}</select><select class="rprox" aria-label="Próximo passo"><option value="">Próximo passo…</option>${PROXIMOS_REJ.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select><textarea rows="2" maxlength="500" class="rtxt" placeholder="Opcional: o que o cliente disse (sem telefone, remédio ou doença)">${esc(s.texto||"")}</textarea><div class="jrow"><button class="jbtn" data-rsave>Salvar</button><span class="jmsg muted">${s.motivo?"Salvo: "+esc(s.motivo)+(s.retomar_em?" · retomar em "+esc(s.retomar_em.split("-").reverse().join("/")):s.resolvido?" · encerrado":""):""}</span></div></div>`;
 }
 function rejVer(fk, nrb){
   const s = rejsSalvos.get(fk+"|"+nrb);
@@ -347,6 +347,7 @@ async function salvarRej(box, msg, btn){
   const motivo = box.querySelector(".rmot").value, prox = box.querySelector(".rprox").value;
   const texto = box.querySelector(".rtxt").value.trim().slice(0,500);
   if(!motivo){ msg.textContent = "Escolha um motivo."; return; }
+  const proib = textoProibido(texto); if(proib){ msg.textContent = proib; return; }
   if(!sbOk){ msg.textContent = "Não foi possível salvar agora."; return; }
   const row = {login: sessao.login, filial_origem: box.dataset.fk, nr_orcamento: box.dataset.nrb, motivo, texto: texto || null,
     retomar_em: (prox && prox!=="encerrar") ? dataProximo(prox) : null, resolvido: prox==="encerrar", atualizado_em: new Date().toISOString()};
@@ -357,11 +358,20 @@ async function salvarRej(box, msg, btn){
   rejsSalvos.set(row.filial_origem+"|"+row.nr_orcamento, row);
   msg.textContent = "Salvo"; setTimeout(()=>{ if(msg.isConnected) msg.textContent = ""; }, 1500);
 }
+// texto livre: não guardar telefone, CPF ou outros números longos
+const AVISO_TXT = "Não escreva nome completo, telefone, CPF, remédio ou doença do cliente.";
+function textoProibido(t){
+  const so = String(t||"").replace(/[\s.\-()\/]/g,"");
+  if(/\d{8,}/.test(so)) return "Tire os números longos (telefone, CPF). " + AVISO_TXT;
+  if(/@[a-z0-9-]+\./i.test(t)) return "Tire o e-mail. " + AVISO_TXT;
+  return "";
+}
 const justDe = (loja, nr) => justs.find(j => j.loja===loja && j.nr_venda===nr && j.login===sessao.login);
 async function salvarJust(loja, nr, texto, msg){
   if(!sbOk){ msg.textContent = "Não foi possível salvar agora. Saia e entre de novo."; return; }
   const t = texto.trim().slice(0,500);
   if(!t){ msg.textContent = "Escreva uma justificativa antes de salvar."; return; }
+  const proib = textoProibido(t); if(proib){ msg.textContent = proib; return; }
   const {error} = await sb.from("justificativas").upsert({login: sessao.login, loja, nr_venda: nr, justificativa: t, atualizado_em: new Date().toISOString()}, {onConflict:"login,loja,nr_venda"});
   if(error){ console.error(error); msg.textContent = "Não salvou: " + (error.message||error.code||"erro") + ". Tire um print e me envie."; return; }
   await carregarJusts();
@@ -391,7 +401,12 @@ async function abrir(login, senha){
   const id = await idArquivo(login);
   let pac;
   if(window.DADOS_EMBUTIDOS){ pac = window.DADOS_EMBUTIDOS[id]; if(!pac) throw new Error("login"); }
-  else { const r = await fetch("d/" + id + ".json", {cache:"no-store"}); if(!r.ok) throw new Error("login"); pac = await r.json(); }
+  else {
+    // 1º: arquivo guardado no Supabase (só abre depois do login, cada pessoa só lê a própria pasta)
+    if(sbOk){ try{ const {data, error} = await sb.storage.from("dados").download(login.trim().toLowerCase() + "/" + id + ".json"); if(!error && data) pac = JSON.parse(await data.text()); }catch(e){} }
+    // 2º: cópia antiga no site (será retirada quando o Supabase estiver em uso por todos)
+    if(!pac){ const r = await fetch("d/" + id + ".json", {cache:"no-store"}); if(!r.ok) throw new Error("login"); pac = await r.json(); }
+  }
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha.trim()), "PBKDF2", false, ["deriveKey"]);
   const chave = await crypto.subtle.deriveKey({name:"PBKDF2", hash:"SHA-256", salt:b64(pac.salt), iterations:pac.it},
     base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
@@ -545,9 +560,10 @@ function telaLogin(msg){
     const u = document.getElementById("u").value, p = document.getElementById("p").value, b = document.getElementById("b");
     b.disabled = true; b.textContent = "Abrindo…"; document.getElementById("e").textContent = "";
     try{
+      await sbEntrar(u, p);
       sessao = await abrir(u, p);
       sessao.login = u.trim().toLowerCase();
-      await sbEntrar(u, p);
+      ultimaAtiv = Date.now();
       if(sbOk){ sb.from("aberturas").insert({login: sessao.login}).then(()=>{}); await carregarJusts(); await carregarEntregas(); await carregarRejs(); await carregarAberturas(); }
       try{ localStorage.setItem("ind-login", u.trim()); }catch(e){}
       lojaSel = 0; aba = "vendas"; render(); window.scrollTo(0,0);
@@ -573,9 +589,9 @@ const marcado = r => { try{ return localStorage.getItem("nr:"+r)==="1"; }catch(e
 function blocoNR(itens, porVend){
   if(!sessao.pend || !itens.length) return `<div class="card vazio">${sessao.pend?"Nenhuma venda pendente de passar no caixa. Tudo em dia.":"Ainda sem o relatório de vendas não recebidas."}</div>`;
   const linha = x => { const j = !porVend && sbOk ? justDe(x.filial, x.req) : null;
-    const just = !porVend && sbOk ? `<div class="just"><textarea rows="2" maxlength="500" data-jl="${esc(x.filial)}" data-jn="${esc(x.req)}" placeholder="Escreva a justificativa desta venda">${esc(j?j.justificativa:"")}</textarea><div class="jrow"><button class="jbtn" data-jsave="${esc(x.filial)}|${esc(x.req)}">Salvar</button><span class="jmsg muted"></span></div></div>` : "";
+    const just = !porVend && sbOk ? `<div class="just"><textarea rows="2" maxlength="500" data-jl="${esc(x.filial)}" data-jn="${esc(x.req)}" placeholder="Justificativa da venda. Não escreva nome completo, telefone, remédio ou doença.">${esc(j?j.justificativa:"")}</textarea><div class="jrow"><button class="jbtn" data-jsave="${esc(x.filial)}|${esc(x.req)}">Salvar</button><span class="jmsg muted"></span></div></div>` : "";
     const gest = porVend && sbOk ? (()=>{ const r = justs.find(j=>j.loja===x.filial && j.nr_venda===x.req); return r ? `<div class="just"><span class="muted" style="font-size:.8rem">Justificativa (${esc(r.login)}): ${esc(r.justificativa)}</span></div>` : ""; })() : "";
-    const fe = feitoDe(x, porVend); return `<div class="nrw"><label class="nr ${fe?"feito":""}"><input type="checkbox" data-nr="${esc(x.req)}" data-nl="${esc(x.filial)}" ${fe?"checked":""}><div class="who"><b>Nº ${esc(x.req)}${porVend?` · ${esc(x.filial)}`:""}</b><span>${esc(x.data)} · ${esc(x.cliente)}</span>${/CORTESIA/i.test(String(x.filial||""))?`<em class="cort">Cortesia: passar no caixa</em>`:""}</div><span class="num">R$ ${brl(x.valor)}</span></label>${just}${gest}</div>`; };
+    const fe = feitoDe(x, porVend); return `<div class="nrw"><label class="nr ${fe?"feito":""}"><input type="checkbox" data-nr="${esc(x.req)}" data-nl="${esc(x.filial)}" ${fe?"checked":""}><div class="who"><b>Nº ${esc(x.req)}${porVend?` · ${esc(x.filial)}`:""}</b><span>${esc(x.data)}${x.cliente?` · ${esc(x.cliente)}`:""}</span>${/CORTESIA/i.test(String(x.filial||""))?`<em class="cort">Cortesia: passar no caixa</em>`:""}</div><span class="num">R$ ${brl(x.valor)}</span></label>${just}${gest}</div>`; };
   // destaque: vendas não recebidas do dia anterior ao relatório (ex.: relatório até 10/12 → 10/12/26)
   // último dia de funcionamento: se o relatório termina em domingo, usa o sábado
   let ontem = "";
@@ -937,8 +953,23 @@ function ligar(){
 function render(){
   if(!sessao) return telaLogin();
   if(sessao.tipo==="consultora") telaConsultora(); else telaGestao();
-  document.getElementById("sair").onclick = ()=>{ sessao=null; app.dataset.loja=""; telaLogin(); window.scrollTo(0,0); };
+  document.getElementById("sair").onclick = ()=>sairApp("");
 }
+// sai do app: apaga os dados da memória e encerra a sessão do Supabase
+function sairApp(aviso){
+  sessao = null; app.dataset.loja = ""; justs = []; aberts = []; entregues = new Set();
+  try{ if(sb) sb.auth.signOut(); }catch(e){}
+  sb = null; sbOk = false;
+  telaLogin(); window.scrollTo(0,0);
+  if(aviso){ const e = document.getElementById("e"); if(e) e.textContent = aviso; }
+}
+// 30 minutos sem uso: sai sozinho
+const LIMITE_INATIVO = 30*60*1000;
+let ultimaAtiv = Date.now();
+["pointerdown","keydown","scroll","touchstart"].forEach(t => document.addEventListener(t, ()=>{ ultimaAtiv = Date.now(); }, {passive:true}));
+function checarInativo(){ if(sessao && Date.now() - ultimaAtiv > LIMITE_INATIVO) sairApp("Você ficou 30 minutos sem usar o app e saiu por segurança. Entre de novo."); }
+setInterval(checarInativo, 60*1000);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) checarInativo(); });
 document.addEventListener("contextmenu", e => { if(!e.target.closest("input")) e.preventDefault(); });
 document.addEventListener("copy", e => { if(!e.target.closest || !e.target.closest("input")) e.preventDefault(); });
 render();
