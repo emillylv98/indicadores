@@ -527,6 +527,8 @@ const recGestao = L => {
   for(const p of L.pessoas){ const r = p.rej && p.rej.rec; if(!r) continue;
     for(const x of r){ if(!por[x.d]){ por[x.d] = {n:0, v:0, ps:[]}; dias.push(x.d); } const d = por[x.d]; d.n += x.n; d.v += x.v; d.ps.push([p.pessoa, x.n]); } }
   if(!dias.length) return "";
+  const fimDia = d => { const m = /(\d{1,2})\/(\d{1,2})\s*$/.exec(d); if(!m) return 0; const k = (+m[2])*100 + (+m[1]); return (+m[2]) <= 2 && dias.some(x=>/\/1[12]\s*$/.test(x)) ? k + 1300 : k; };
+  dias.sort((a,b)=>fimDia(b)-fimDia(a));
   return `<div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>🏆 Clientes recuperados por dia</span></div>
     <span class="muted" style="font-size:.8rem">Orçamentos que saíram da lista de rejeitados de um relatório para o outro (viraram venda). Toque no dia para ver quem recuperou.</span>
     ${dias.map((d,i)=>{ const x = por[d]; x.ps.sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR"));
