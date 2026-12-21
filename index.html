@@ -506,7 +506,7 @@ const listaOrc = (orcs, ed) => {
   const sem = {};
   for(const o of orcs){ const s = semanaDe(o.data); (sem[s.chave] = sem[s.chave] || {rotulo:s.rotulo, itens:[]}).itens.push(o); }
   return Object.keys(sem).sort((a,b)=>b-a).map(k => {
-    const s = sem[k]; s.itens.sort((a,b)=> ordemData(a.data) < ordemData(b.data) ? -1 : 1);
+    const s = sem[k]; s.itens.sort((a,b)=> ordemData(b.data).localeCompare(ordemData(a.data)) || String(b.nr).localeCompare(String(a.nr), undefined, {numeric:true}));
     const tot = s.itens.reduce((t,o)=>t+o.valor,0);
     return `<details class="semana" open><summary><span>Semana ${s.rotulo}</span><span class="muted">${s.itens.length} ${s.itens.length>1?"orçamentos":"orçamento"} · R$ ${brl(tot)}</span></summary><div class="olist">${s.itens.map(o=>`<div><b>Nº ${esc(o.nr)}</b><span class="muted">${esc(o.data)} · ${o.itens} ${o.itens>1?"fórmulas":"fórmula"}</span><span>R$ ${brl(o.valor)}</span>${cliOrc(o)}${edOrc(o, ed, vistos)}</div>`).join("")}</div></details>`;
   }).join("");
