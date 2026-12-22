@@ -32,6 +32,7 @@ window.GestaoMetas = (() => {
       if (error || !data || !data.some(x => x.login === sessao.login)) return false;
     } catch (e) { return false; }
     hist = realizado(sessao);
+    estilo();
     await carregar(sb);
     return true;
   }
@@ -288,6 +289,10 @@ window.GestaoMetas = (() => {
   }
 
   /* ---- tela ---- */
+  function estilo() {
+    if (document.getElementById("gm-css")) return;
+    const s = document.createElement("style"); s.id = "gm-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
   function abrir(ctx) {
     c = ctx;
     if (!f) {
@@ -295,7 +300,6 @@ window.GestaoMetas = (() => {
       const ms = Object.values(hist[ano] || {}).flatMap(x => Object.keys(x).map(Number));
       f = { loja: "todas", lojaCad: "palmas", ano, mes: ms.length ? Math.max(...ms) : 0, ind: "tot", tela: "painel" };
     }
-    if (!document.getElementById("gm-css")) { const s = document.createElement("style"); s.id = "gm-css"; s.textContent = CSS; document.head.appendChild(s); }
     const cad = f.tela === "cadastro", tema = cad ? f.lojaCad : f.loja;
     c.app.dataset.loja = tema === "todas" ? "palmas" : tema;
     let h = c.header(null) + `<main class="pad"><div class="inner">` + c.abas() + filtros();
@@ -353,7 +357,7 @@ window.GestaoMetas = (() => {
 .gm-big{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.gm-big b{font-family:var(--f-display);font-weight:800;font-size:1.75rem;line-height:1}.gm-big span{font-size:.8rem;color:var(--muted);text-align:right}
 .gm-ind dl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0;font-size:.84rem}.gm-ind dt{color:var(--muted)}.gm-ind dd{margin:0;font-weight:600;text-align:right}
 .gm-seg{align-self:flex-start;flex-wrap:wrap}
-.gm-k{grid-template-columns:repeat(auto-fit,minmax(142px,1fr))}.gm-k b{font-size:1.12rem;white-space:nowrap}
+.kpis.gm-k{grid-template-columns:repeat(auto-fit,minmax(142px,1fr))}.kpis.gm-k b{font-size:1.12rem;white-space:nowrap}
 .gm-ll{display:flex;flex-direction:column;gap:7px;font-size:.84rem}.gm-ll div{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center}.gm-ll small{color:var(--muted)}
 .gm-duas{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .gm-comp{display:flex;flex-direction:column;gap:12px}.gm-cl{display:grid;grid-template-columns:74px 1fr 72px;gap:10px;align-items:center;font-size:.86rem}.gm-cl b{text-align:right}.gm-cn{font-weight:600}
@@ -363,7 +367,7 @@ window.GestaoMetas = (() => {
 .gm-cad{overflow-x:auto}.gm-cad table{min-width:900px}.gm-cad td,.gm-cad th{padding:4px;border-bottom:0}.gm-cad tbody th{text-align:left;font-size:.86rem}.gm-cad thead th{white-space:normal;vertical-align:bottom}
 .gm-cad input[data-gmc^=meta_]{min-width:116px}.gm-cad input{width:100%;min-width:62px;padding:9px 8px;font-size:.88rem;text-align:right;border-radius:8px;font-variant-numeric:tabular-nums}.gm-cad input::placeholder{color:var(--muted);opacity:.65}.gm-cad input.gm-inv{border-color:var(--bad);background:var(--bad-bg)}
 .gm-cad .gm-dia{font-weight:600;font-size:.84rem}.gm-cad .gm-av td{color:var(--warn);font-size:.78rem;text-align:left;white-space:normal;padding:0 4px 8px}
-@media (max-width:520px){.gm-k{gap:12px 10px}.gm-k b{font-size:.92rem}.gm-svg text{font-size:15px}}
+@media (max-width:520px){.kpis.gm-k{gap:12px 10px}.kpis.gm-k b{font-size:.92rem}.gm-svg text{font-size:15px}}
 @media (max-width:760px){.gm-cad table{min-width:0;display:block}.gm-cad thead{display:none}.gm-cad tbody{display:flex;flex-direction:column}
 .gm-cad tr:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.gm-cad tr[data-gmlin]{border-top:1px solid var(--line);padding:12px 0}.gm-cad tbody th{grid-column:1/-1;font-family:var(--f-display);font-size:1.05rem}
 .gm-cad td{display:flex;flex-direction:column;gap:3px;text-align:left;padding:2px 0}.gm-cad td::before{content:attr(data-l);font-size:.72rem;color:var(--muted);font-weight:600}.gm-cad .gm-dia{justify-content:flex-start}.gm-cad .gm-av td{grid-column:1/-1}.gm-cad .gm-av td::before{content:none}.gm-cad input{font-size:1rem}}
