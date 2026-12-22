@@ -307,6 +307,7 @@ tr.tot td{font-weight:700;border-bottom:0}
 <div id="app"></div>
 
 <script src="supabase-2.120.1.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="metas.js?v=1"></script>
 <script>
 (function(){
 const SAL_ID = "indicadores-v1:";
@@ -316,6 +317,7 @@ try{ const t0 = localStorage.getItem("tema"); document.documentElement.dataset.t
 let sessao = null, lojaSel = 0, ordem = "pct", aba = "vendas";
 const SB_URL = "https://ebcrauhdvzbdnqzrsero.supabase.co";
 const SB_KEY = "sb_publishable_SDWFK3wwkHo0w1WIMNhE0w_7iG0u-dZ";
+let gmOk = false; // aba Gestão de Metas: só abre se o banco confirmar o acesso
 let sb = null, sbOk = false, justs = [], aberts = [], entregues = new Set();
 async function carregarEntregas(){
   if(!sbOk) return;
@@ -614,7 +616,7 @@ function telaLogin(msg){
       sessao = await abrir(u, p);
       sessao.login = u.trim().toLowerCase();
       ultimaAtiv = Date.now();
-      if(sbOk){ sb.from("aberturas").insert({login: sessao.login}).then(()=>{}); await carregarJusts(); await carregarEntregas(); await carregarRejs(); await carregarAberturas(); }
+      if(sbOk){ sb.from("aberturas").insert({login: sessao.login}).then(()=>{}); await carregarJusts(); await carregarEntregas(); await carregarRejs(); await carregarAberturas(); gmOk = !!window.GestaoMetas && await GestaoMetas.verificar(sb, sessao); }
       try{ localStorage.setItem("ind-login", u.trim()); }catch(e){}
       lojaSel = 0; aba = "vendas"; render(); window.scrollTo(0,0);
     }catch(e){
@@ -625,7 +627,7 @@ function telaLogin(msg){
   });
 }
 
-const abasHtml = () => `<div class="abas a4" role="group" aria-label="Tela">${[["vendas","Vendas"],["rej","Rejeitados"],["nr","Não recebidas"],["an",sessao.tipo==="consultora"?"Análise":"Análises"]].map(([v,n])=>`<button data-aba="${v}" aria-pressed="${aba===v}">${n}</button>`).join("")}</div>`;
+const abasHtml = () => `<div class="abas ${gmOk?"a5":"a4"}" role="group" aria-label="Tela">${[["vendas","Vendas"],["rej","Rejeitados"],["nr","Não recebidas"],["an",sessao.tipo==="consultora"?"Análise":"Análises"], ...(gmOk?[["metas","Gestão de Metas"]]:[])].map(([v,n])=>`<button data-aba="${v}" aria-pressed="${aba===v}">${n}</button>`).join("")}</div>`;
 
 let rjAberto = null;
 function linhasRej(lista){
@@ -749,6 +751,7 @@ const destaqueDia = () => {
     ${el.map(([t,txt],i)=>`<div class="elogio"><span class="muted">${esc(t)}</span><p>${esc(txt)}</p><button class="copia" data-copia="${i}">Copiar elogio</button></div>`).join("")}</div>`;
 };
 function telaGestao(){
+  if(aba==="metas" && gmOk) return GestaoMetas.abrir({sb, app, header, abas: abasHtml, ligar, render, esc});
   const lojas = sessao.lojas;
   const L = lojas[lojaSel];
   app.dataset.loja = L ? L.slug : "";
@@ -1016,7 +1019,7 @@ function render(){
 function sairApp(aviso){
   sessao = null; app.dataset.loja = ""; justs = []; aberts = []; entregues = new Set();
   try{ if(sb) sb.auth.signOut(); }catch(e){}
-  sb = null; sbOk = false;
+  sb = null; sbOk = false; gmOk = false; if(window.GestaoMetas) GestaoMetas.limpar();
   telaLogin(); window.scrollTo(0,0);
   if(aviso){ const e = document.getElementById("e"); if(e) e.textContent = aviso; }
 }
