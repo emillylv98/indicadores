@@ -77,6 +77,24 @@ main{padding-block:20px 48px}
 main .inner{display:flex;flex-direction:column;gap:18px}
 .sec-title{display:flex;align-items:center;gap:10px;font-size:1.05rem}
 .sec-title .chip{width:12px;height:12px;border-radius:4px;background:var(--l2)}
+.intel{display:flex;flex-direction:column;gap:10px}
+.obj{display:flex;flex-direction:column;gap:6px}
+.obj-l{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--track)}
+.obj-l>div{display:flex;flex-direction:column;min-width:0}.obj-l>div span{font-size:.82rem}.obj-l>span{font-weight:700;white-space:nowrap;font-size:.9rem}
+.rit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rit>div{display:flex;flex-direction:column;gap:1px;min-width:0}.rit span{font-size:.72rem;color:var(--muted);line-height:1.2}.rit b{font-size:1.05rem}.rit small{font-size:.74rem;color:var(--muted)}
+.rit small.up,.rit small.down{font-weight:600}
+.rit:has(>div:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+@media (min-width:700px){.rit:has(>div:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.evo{display:flex;flex-direction:column;gap:2px;font-size:.85rem}
+.spark{width:100%;max-width:560px;height:auto;aspect-ratio:300/70;display:block}.sp-l{fill:none;stroke:var(--l1);stroke-width:2.5;stroke-linejoin:round}.sp-p{fill:var(--l1)}.sp-meta{stroke:var(--muted);stroke-dasharray:4 4;stroke-width:1;opacity:.6}
+.sp-ax{max-width:560px;display:flex;justify-content:space-between;font-size:.7rem;margin-top:-4px}
+.sim summary{cursor:pointer;font-weight:600;color:var(--l1)}.sim input{width:100%;accent-color:var(--l1)}.sim-l{display:block;margin-top:8px;font-size:.9rem}.sim p{margin:4px 0}
+.opo{display:flex;flex-direction:column;gap:4px}.opo-l{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:baseline;font-size:.88rem}
+.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}.fx>div{background:var(--track);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column}.fx span{font-size:.72rem;color:var(--muted)}.fx small{font-size:.72rem;color:var(--muted)}
+.pri{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}.pri>div{display:flex;flex-direction:column;min-width:0}.pri>div span{font-size:.8rem}
+.pri-n{width:26px;height:26px;border-radius:50%;background:var(--l1);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.pri-b{border:1px solid var(--line);background:var(--surface);color:var(--l1);border-radius:10px;padding:6px 12px;font-weight:600;cursor:pointer}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
 
 /* destaque meta / realizado / projeção */
@@ -171,8 +189,21 @@ main .inner{display:flex;flex-direction:column;gap:18px}
 .vrej{display:block;font-size:.7rem;margin-top:2px;white-space:nowrap}
 .nrvend{display:block;font-size:.72rem;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
 .orc-lbl{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.rejbar{height:8px;border-radius:99px;background:#92E6A7;overflow:hidden}
-.rejbar i{display:block;height:100%;background:#E57373}
+.rejbar{height:10px;border-radius:99px;background:#169887;overflow:hidden;display:flex}
+.rejbar i{display:block;height:100%;background:#DC6456}
+.rj2{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.rj2 div{display:flex;flex-direction:column}.rj2 div:last-child{text-align:right;align-items:flex-end}
+.rj2 b{font-size:1.9rem;line-height:1.1}.rj2 .c-rej{color:#DC6456}.rj2 .c-apr{color:#169887}
+.rj2 small{font-size:.8rem;font-weight:600}
+.verif{background:var(--surface)!important;border-color:var(--line)!important;border-left:4px solid var(--warn)!important}
+.verif .vit-h b{color:var(--ink)!important}
+.irnr{display:flex;flex-wrap:wrap;gap:8px}.irnr .jbtn{font-size:.85rem}
+.nrw.pisca{animation:pisca 1.6s ease-out}@keyframes pisca{0%{box-shadow:0 0 0 3px var(--warn)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion: reduce){.nrw.pisca{animation:none;outline:3px solid var(--warn)}}
+.falta-m{display:flex;flex-direction:column;gap:2px;background:var(--track);border-radius:12px;padding:12px 14px}
+.falta-m span{font-size:.85rem}.falta-m b{font-size:1.55rem;line-height:1.2}
+.adic{text-align:right;display:flex;flex-direction:column;align-items:flex-end}.adic small{font-size:.72rem;font-weight:500;color:var(--muted)}
+.rjfil{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.rjfil select{flex:1;min-width:200px;padding:10px 12px;font:inherit;font-weight:600;background:var(--surface);color:inherit;border:1px solid var(--line);border-radius:10px}
 .aguarda{font-size:.82rem;color:var(--muted);background:var(--track);border-radius:10px;padding:10px 12px}
 
 /* consultoras (farmacêutica) */
@@ -473,11 +504,11 @@ function faltaHtml(b, compacto){
   const dr = DIAS_REST.toLocaleString("pt-BR",{maximumFractionDigits:2});
   return `<div class="falta"><span>Falta para a meta</span><b class="num">R$ ${k(f)}</b><span class="num">vender <strong>R$ ${k(pd)}/dia</strong></span><span class="num">${DIAS_REST>0?`${dr} ${DIAS_REST>1?"dias úteis restantes":"dia útil restante"}`:"último dia"}</span></div>`;
 }
-function cartaoCanal(cn){
+function cartaoCanal(cn, semFalta){
   return `<div class="card canal ${cls(cn.canal)}">
     <div class="canal-h"><span>${nomeCanal(cn.canal)}</span></div>
     <div class="ringbox">${ring(cn.pct.tot, 84)}<div class="fig num"><span>Realizado</span><b>R$ ${k(cn.real.tot)}</b><span>meta ${k(cn.meta.tot)}</span><span>projeção ${k(cn.proj.tot)}</span></div></div>
-    ${faltaHtml(cn)}${barras(cn)}</div>`;
+    ${semFalta?"":faltaHtml(cn)}${barras(cn)}</div>`;
 }
 
 function tabela(b, titulo){
@@ -517,14 +548,23 @@ const listaOrc = (orcs, ed) => {
 };
 // progresso da própria consultora: compara as duas últimas semanas fechadas (reforço positivo, sem comparar com colegas)
 const plCli = n => n===1 ? "1 cliente recuperado" : `${n} clientes recuperados`;
-const FRASES_VIT = ["Isso é atendimento que faz diferença.","Persistência que vira venda. Parabéns!","Cliente que volta é cliente bem cuidado.","Seu retorno ao cliente fez a diferença.","Mais uma conquista para a sua meta."];
+const FRASE_VIT = "Cliente que volta é cliente bem cuidado.";
+// Vitória (troféu) só com recuperação CONFIRMADA (campo conf: clientes com venda confirmada pelo relatório de aprovados).
+// Orçamento que só saiu da lista de rejeitados fica "em verificação": pode ter sido venda, exclusão ou alteração.
 const vitoria = rej => {
   const r = rej && rej.rec; if(!r || !r.length) return "";
-  const u = r[0], tot = r.reduce((a,x)=>a+x.n,0), vt = r.reduce((a,x)=>a+x.v,0);
-  const fr = FRASES_VIT[(u.n + u.d.length) % FRASES_VIT.length];
-  return `<div class="card vit"><div class="vit-h"><span class="ico" aria-hidden="true">🏆</span><b>Vitória! ${plCli(u.n)} em ${esc(u.d)}</b></div>
-    <p>Orçamentos que estavam nos seus rejeitados viraram venda${u.v?`: <b class="num">R$ ${brl(u.v)}</b>`:""}. ${fr}</p>
-    ${r.length>1?`<p class="muted" style="font-size:.85rem">No mês: <b>${plCli(tot)}</b>${vt?`, R$ ${brl(vt)}`:""}.</p><div class="vit-dias">${r.slice(1).map(x=>`<span>${esc(x.d)}: ${x.n}</span>`).join("")}</div>`:""}</div>`;
+  const conf = r.filter(x => x.conf > 0);
+  const dias = l => l.length>1 ? `<div class="vit-dias">${l.slice(1).map(x=>`<span>${esc(x.d)}: ${x.k}</span>`).join("")}</div>` : "";
+  if(conf.length){
+    const u = conf[0], tot = conf.reduce((a,x)=>a+x.conf,0), vt = conf.reduce((a,x)=>a+(x.confv||0),0);
+    return `<div class="card vit"><div class="vit-h"><span class="ico" aria-hidden="true">🏆</span><b>Vitória! ${plCli(u.conf)} em ${esc(u.d)}</b></div>
+      <p>Orçamentos dos seus rejeitados com venda confirmada${u.confv?`: <b class="num">R$ ${brl(u.confv)}</b>`:""}. ${FRASE_VIT}</p>
+      <p class="muted" style="font-size:.85rem">No mês: <b>${plCli(tot)}</b>${vt?`, R$ ${brl(vt)}`:""}.</p>${dias(conf.map(x=>({d:x.d,k:x.conf})))}</div>`;
+  }
+  const u = r[0], o = r.reduce((a,x)=>a+(x.o||x.n),0), vt = r.reduce((a,x)=>a+x.v,0), uo = u.o||u.n;
+  return `<div class="card vit verif"><div class="vit-h"><span class="ico" aria-hidden="true">⏳</span><b>Em verificação: ${uo} ${uo>1?"orçamentos saíram":"orçamento saiu"} da sua lista em ${esc(u.d)}</b></div>
+    <p>${u.v?`<b class="num">R$ ${brl(u.v)}</b>. `:""}Quando a venda for confirmada no caixa, isto vira uma Vitória com troféu. ${FRASE_VIT}</p>
+    <p class="muted" style="font-size:.85rem">No mês: ${o} ${o>1?"orçamentos":"orçamento"} em verificação${vt?`, R$ ${brl(vt)}`:""}. Ainda não contam como recuperados.</p>${dias(r.map(x=>({d:x.d,k:x.o||x.n})))}</div>`;
 };
 const recGestao = L => {
   const dias = [], por = {};
@@ -576,11 +616,24 @@ const motivacao = rej => {
   return `<div class="card motiv"><span class="motiv-h">Seu progresso</span><p>${frase}</p>${semana?`<p class="muted" style="font-size:.85rem;margin-top:6px">${semana}</p>`:""}</div>`;
 };
 
+let rejFiltro = "semana";
+function filtroRej(lista, fk){
+  const sel = `<div class="rjfil"><select data-rjf aria-label="Como mostrar"><option value="semana"${rejFiltro==="semana"?" selected":""}>Todos, por semana</option><option value="maiores"${rejFiltro==="maiores"?" selected":""}>Maiores valores para retomar</option></select></div>`;
+  if(rejFiltro !== "maiores") return sel + listaOrc(lista, fk);
+  const hoje = dataLocal(new Date());
+  const fora = s => s && (s.resolvido || s.motivo==="Comprou em outro lugar" || (s.retomar_em && s.retomar_em > hoje));
+  const porNr = {};
+  for(const o of lista){ const nb = String(o.nr).split("-")[0]; (porNr[nb] = porNr[nb] || {nb, data:o.data, valor:0, itens:0, o}).valor += o.valor; porNr[nb].itens += o.itens; }
+  const todos = Object.values(porNr), ok = todos.filter(x => !fora(rejsSalvos.get(fk+"|"+x.nb))).sort((a,b)=>b.valor-a.valor);
+  const n = todos.length - ok.length;
+  return sel + `<p class="muted" style="font-size:.8rem;margin:6px 0">Os 10 maiores que ainda pedem contato. ${n?`Ficaram de fora ${n}: encerrados, comprados em outro lugar ou com retorno marcado para depois.`:"Nenhum encerrado ou com retorno marcado para depois."}</p><div class="olist">${ok.slice(0,10).map(x=>`<div><b>Nº ${esc(x.nb)}</b><span class="muted">${esc(x.data)} · ${x.itens} ${x.itens>1?"fórmulas":"fórmula"}</span><span>R$ ${brl(x.valor)}</span>${cliOrc(x.o)}${rejEditor(fk, x.nb)}</div>`).join("") || `<p class="muted">Nada pendente de contato.</p>`}</div>`;
+}
 function blocoRej(rej, titulo, slug){
   if(!rej) return "";
   const itens = Object.keys(rej.canais||{}).length ? Object.entries(rej.canais).map(([c,v])=>[c,v]) : [["",rej]];
   return `<div class="card" style="display:flex;flex-direction:column;gap:12px"><div class="canal-h"><span>${titulo}${rej.periodo?` · ${esc(rej.periodo)}`:""}</span></div><div class="orc" style="grid-template-columns:1fr;gap:18px">${itens.map(([c,v])=>{const t=v.efet?v.rej/v.efet:null;
-    return `<div class="orc-item"><span class="orc-lbl">${c||"Total"}</span><span class="big num">${v.rej}</span><small class="num">rejeitados de ${v.efet} feitos${t!=null?` · ${pct0(t)}`:""}</small>${t!=null?`<div class="rejbar"><i style="width:${Math.min(100,t*100)}%"></i></div>`:""}${rej.lista&&rej.lista[c]?`<details open><summary>Ver os números dos orçamentos (${rej.lista[c].length})</summary>${listaOrc(rej.lista[c], slug&&sessao.tipo==="consultora" ? slug+"|"+(c||"geral") : null)}</details>`:""}</div>`;}).join("")}</div></div>`;
+    const ap = Math.max(0, v.efet - v.rej), fk = slug&&sessao.tipo==="consultora" ? slug+"|"+(c||"geral") : null;
+    return `<div class="orc-item"><span class="orc-lbl">${c||"Total"} · ${v.efet} fórmulas com decisão</span>${t!=null?`<div class="rj2 num"><div><b class="c-rej">${v.rej}</b><small class="c-rej">Rejeitadas · ${pct0(t)}</small></div><div><b class="c-apr">${ap}</b><small class="c-apr">Aprovadas · ${pct0(1-t)}</small></div></div><div class="rejbar" role="img" aria-label="${v.rej} rejeitadas e ${ap} aprovadas"><i style="width:${Math.min(100,t*100)}%"></i></div><small class="muted">Um orçamento pode ter várias fórmulas.</small>`:`<span class="big num">${v.rej}</span><small>rejeitadas</small>`}${rej.lista&&rej.lista[c]?`<details open><summary>Ver os números dos orçamentos (${new Set(rej.lista[c].map(o=>String(o.nr).split("-")[0])).size})</summary>${fk && sbOk ? filtroRej(rej.lista[c], fk) : listaOrc(rej.lista[c], fk)}</details>`:""}</div>`;}).join("")}</div></div>`;
 }
 
 const temaEscuro = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
@@ -648,6 +701,7 @@ const totLojaRej = L => {
 };
 const tabRej = (corpo) => `<div class="tbl-wrap"><table class="rjt"><thead><tr><th></th><th>Feitos</th><th>Aprov.</th><th>Rejeit.</th><th>% rej.</th></tr></thead><tbody>${corpo}</tbody></table></div>`;
 
+let nrCanal = "";
 const marcado = r => { try{ return localStorage.getItem("nr:"+r)==="1"; }catch(e){ return false; } };
 // cortesias (0006) e RRS (0012) não entram no caixa: ficam num quadro separado e não somam nos totais
 const extraNR = x => /CORTESIA|RRS/.test(semAcento(String(x.filial||"")).toUpperCase());
@@ -659,12 +713,12 @@ function cardExtrasNR(l, linha){
   return `<div class="card nrex" style="border-color:var(--warn);background:var(--warn-bg);display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Cortesias e RRS${ds.length===1?` de ${esc(ds[0].slice(0,5))}`:""}</span></div><details class="ultdia"><summary><div class="tend"><b class="num" style="font-size:1.6rem">${l.length}</b><span class="muted">${l.length>1?"vendas":"venda"} · R$ ${brl(tot)}</span></div><span class="ver muted">Ver vendas</span></summary><div class="ultdia-l">${l.map(linha).join("")}</div></details><span class="muted" style="font-size:.78rem">Ficam separadas: não somam nas vendas não recebidas.</span></div>`;
 }
 function blocoNR(...a){ extrasNR = ""; return blocoNR0(...a); }
-function blocoNR0(itens, porVend){
+function blocoNR0(itens, porVend, aposAlerta){
   if(!sessao.pend || !itens.length) return `<div class="card vazio">${sessao.pend?"Nenhuma venda pendente de passar no caixa. Tudo em dia.":"Ainda sem o relatório de vendas não recebidas."}</div>`;
   const linha = x => { const j = !porVend && sbOk ? justDe(x.filial, x.req) : null;
     const just = !porVend && sbOk ? `<div class="just"><textarea rows="2" maxlength="500" data-jl="${esc(x.filial)}" data-jn="${esc(x.req)}" placeholder="Justificativa da venda. Não escreva nome completo, telefone, remédio ou doença.">${esc(j?j.justificativa:"")}</textarea><div class="jrow"><button class="jbtn" data-jsave="${esc(x.filial)}|${esc(x.req)}">Salvar</button><span class="jmsg muted"></span></div></div>` : "";
     const gest = porVend && sbOk ? (()=>{ const r = justs.find(j=>j.loja===x.filial && j.nr_venda===x.req); return r ? `<div class="just"><span class="muted" style="font-size:.8rem">Justificativa (${esc(r.login)}): ${esc(r.justificativa)}</span></div>` : ""; })() : "";
-    const fe = feitoDe(x, porVend); return `<div class="nrw"><label class="nr ${fe?"feito":""}"><input type="checkbox" data-nr="${esc(x.req)}" data-nl="${esc(x.filial)}" ${fe?"checked":""}><div class="who"><b>Nº ${esc(x.req)}${porVend?` · ${esc(x.filial)}`:""}</b><span>${esc(x.data)}${x.cliente?` · ${esc(x.cliente)}`:""}</span>${porVend&&x.vend?`<small class="nrvend">Vendedora: ${esc(nomeVend(x.vend))}</small>`:""}${/CORTESIA/i.test(String(x.filial||""))?`<em class="cort">Cortesia: passar no caixa</em>`:""}</div><span class="num">R$ ${brl(x.valor)}</span></label>${just}${gest}</div>`; };
+    const fe = feitoDe(x, porVend); return `<div class="nrw"${porVend?"":` id="nr-${esc(x.req)}"`}><label class="nr ${fe?"feito":""}"><input type="checkbox" data-nr="${esc(x.req)}" data-nl="${esc(x.filial)}" ${fe?"checked":""}><div class="who"><b>Nº ${esc(x.req)}${porVend?` · ${esc(x.filial)}`:""}</b><span>${esc(x.data)}${x.cliente?` · ${esc(x.cliente)}`:""}</span>${porVend&&x.vend?`<small class="nrvend">Vendedora: ${esc(nomeVend(x.vend))}</small>`:""}${/CORTESIA/i.test(String(x.filial||""))?`<em class="cort">Cortesia: passar no caixa</em>`:""}</div><span class="num">R$ ${brl(x.valor)}</span></label>${just}${gest}</div>`; };
   { const ex = itens.filter(extraNR); if(ex.length){ extrasNR = cardExtrasNR(ex, linha); itens = itens.filter(x=>!extraNR(x));
     if(!itens.length) return `<div class="card vazio">Nenhuma venda pendente de passar no caixa. Tudo em dia.</div>` + extrasNR; } }
   // destaque: vendas não recebidas do dia anterior ao relatório (ex.: relatório até 10/12 → 10/12/26)
@@ -672,21 +726,23 @@ function blocoNR0(itens, porVend){
   let ontem = "";
   if(sessao.pend.ate){ const q = sessao.pend.ate.split("/").map(Number); const dq = new Date(q[2], q[1]-1, q[0]); while(fechado(dq)) dq.setDate(dq.getDate()-1); ontem = String(dq.getDate()).padStart(2,"0")+"/"+String(dq.getMonth()+1).padStart(2,"0")+"/"+String(dq.getFullYear()).slice(2); }
   const dest = itens.filter(x => x.data === ontem);
-  const hd = `<div class="card" style="border-color:${dest.length?"var(--warn)":"var(--good)"};background:${dest.length?"var(--warn-bg)":"var(--good-bg)"};display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Vendas do último dia não baixadas${ontem?` · ${esc(ontem)}`:""}</span></div>${dest.length ? (()=>{ const tend = `<div class="tend"><b class="num" style="font-size:1.6rem">${dest.length}</b><span class="muted">${dest.length>1?"vendas":"venda"} · R$ ${brl(dest.reduce((t,x)=>t+x.valor,0))}</span></div>`; return porVend ? `<details class="ultdia"><summary>${tend}<span class="ver muted">Ver vendas</span></summary><div class="ultdia-l">${dest.map(linha).join("")}</div></details>` : tend + dest.map(linha).join(""); })() : `<span>Nenhuma venda do último dia ficou sem baixa. Parabéns, você está em dia!</span>`}</div>`;
+  const hd = `<div class="card" style="border-color:${dest.length?"var(--warn)":"var(--good)"};background:${dest.length?"var(--warn-bg)":"var(--good-bg)"};display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Vendas do último dia não baixadas${ontem?` · ${esc(ontem)}`:""}</span></div>${dest.length ? (()=>{ const tend = `<div class="tend"><b class="num" style="font-size:1.6rem">${dest.length}</b><span class="muted">${dest.length>1?"vendas":"venda"} · R$ ${brl(dest.reduce((t,x)=>t+x.valor,0))}</span></div>`; return porVend ? `<details class="ultdia"><summary>${tend}<span class="ver muted">Ver vendas</span></summary><div class="ultdia-l">${dest.map(linha).join("")}</div></details>` : tend + `<div class="irnr">${dest.map(x=>`<button class="jbtn" data-irnr="${esc(x.req)}">Conferir venda nº ${esc(x.req)}</button>`).join("")}</div>`; })() : `<span>Nenhuma venda do último dia ficou sem baixa. Parabéns, você está em dia!</span>`}</div>`;
   const grupos = {};
   for(const x of itens){ const g = porVend ? x.vend : x.filial; (grupos[g] = grupos[g]||[]).push(x); }
-  const nomes = Object.keys(grupos).sort((a,b)=>grupos[b].length-grupos[a].length);
+  let nomes = Object.keys(grupos).sort((a,b)=>grupos[b].length-grupos[a].length);
   const tot = itens.reduce((s,x)=>s+x.valor,0);
+  const filtro = !porVend && nomes.length>1 ? `<div class="rjfil"><select data-nrc aria-label="Canal"><option value="">Todos os canais (${itens.length})</option>${nomes.map(g=>`<option value="${esc(g)}"${nrCanal===g?" selected":""}>${esc(g)} (${grupos[g].length})</option>`).join("")}</select></div>` : "";
+  if(!porVend && nrCanal && grupos[nrCanal]) nomes = [nrCanal];
   let h = `<div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Vendas não recebidas${sessao.pend.ate?` · até ${esc(sessao.pend.ate)}`:""}</span></div>
     <div class="tend"><b class="num" style="font-size:2rem">${itens.length}</b><span class="muted">${itens.length>1?"vendas":"venda"} · R$ ${brl(tot)}</span></div>
-    <span class="muted" style="font-size:.8rem">${porVend?"O que cada consultora ainda não passou no caixa.":"Passe no caixa e marque aqui para se organizar. A marcação fica só no seu celular; quando o caixa receber, a venda some da lista na próxima atualização."}</span></div>`;
+    <span class="muted" style="font-size:.8rem">${porVend?"O que cada consultora ainda não passou no caixa.":"Marque a venda depois de conferir com o caixa. A marcação organiza você, mas não comprova o pagamento: só o caixa confirma, e a venda sai da lista na próxima atualização."}</span>${filtro}</div>`;
   for(const g of nomes){
     const l = grupos[g].sort((a,b)=>a.data.split("/").reverse().join("").localeCompare(b.data.split("/").reverse().join("")));
     const sub = porVend ? (()=>{const c={};l.forEach(x=>c[x.filial]=(c[x.filial]||0)+1);return Object.entries(c).map(([f,n])=>`${n} ${f}`).join(" · ");})() : "";
     h += `<details class="card nrg" ${porVend?"":"open"}><summary class="nrg-h"><span>${esc(g)} (${l.length})${porVend&&sbOk?` · <span class="jcount">${(n=>n+(n===1?" justificado":" justificados"))(l.filter(x=>justs.some(j=>j.loja===x.filial&&j.nr_venda===x.req)).length)}</span>`:""}</span><span class="num">R$ ${brl(l.reduce((s,x)=>s+x.valor,0))}</span></summary>${sub?`<span class="muted" style="font-size:.78rem">${esc(sub)}</span>`:""}
       ${l.map(linha).join("")}</details>`;
   }
-  return hd + extrasNR + h;
+  return hd + extrasNR + (aposAlerta||"") + h;
 }
 
 // vendas não recebidas da loja selecionada no topo (Palmas = PDV + WEB; Guaraí = 0009; Teotônio = 0010; LEM = 0013)
@@ -708,6 +764,160 @@ const meuDiaHtml = () => {
     : ` Sua média diária no mês é R$ ${brl(media)}. Amanhã é uma nova chance de chegar lá.`;
   return `<div class="card motiv"><span class="motiv-h">Seu dia · ${esc(dia)}</span><p>Você vendeu R$ ${brl(md.valor)} em ${md.qtd} ${md.qtd>1?"vendas":"venda"}.${cmp}</p></div>`;
 };
+// ===== Inteligência da vendedora: cálculos determinísticos só com os dados do próprio login =====
+// A % principal continua sendo a PROJEÇÃO (quanto da meta fecha no fim do mês no ritmo atual).
+const MARCOS = [0.7,0.75,0.8,0.85,0.9,0.95,1,1.05,1.1,1.2];
+const somaC = (L,f) => L.canais.reduce((s,c)=>s+(c[f].tot||0),0);
+const kr = v => "R$ " + Math.round(v).toLocaleString("pt-BR");
+const pts = v => (v>0?"+":"") + Math.round(v).toLocaleString("pt-BR") + (Math.abs(Math.round(v))===1?" ponto":" pontos");
+const dU = v => v.toLocaleString("pt-BR",{maximumFractionDigits:2});
+function ritmoDe(L){
+  const meta = somaC(L,"meta"), real = somaC(L,"real"), proj = somaC(L,"proj");
+  const g = L.diasUteis||0, j = L.diasRealizados||0, rest = Math.max(0, g-j);
+  const media = j ? real/j : 0;
+  // média diária necessária para um marco: ((meta × marco) − realizado) ÷ dias úteis restantes; nunca negativa
+  const nec = p => rest>0 ? Math.max(0, (meta*p - real)/rest) : null;
+  return {meta, real, proj, g, j, rest, media, pct: meta ? proj/meta : null, nec};
+}
+function evolucao(serie){
+  const s = (serie||[]).filter(x=>x.pct!=null);
+  if(s.length < 2) return null;
+  const u = s[s.length-1], a = s[s.length-2], b = s[Math.max(0, s.length-8)];
+  const d1 = (u.pct-a.pct)*100, d7 = (u.pct-b.pct)*100, n7 = s.length-1 - Math.max(0, s.length-8);
+  const tend = s.length < 4 ? null : d7 > 2 ? "acelerando" : d7 < -2 ? "desacelerando" : "estável";
+  return {s, u, a, b, d1, d7, n7, tend};
+}
+function sparkline(s){
+  if(!s || s.length<2) return "";
+  const W = 300, H = 70, p = 6, vs = s.map(x=>x.pct), lo = Math.min(0.6, ...vs), hi = Math.max(1.1, ...vs);
+  const x = i => p + i*(W-2*p)/(s.length-1), y = v => H-p - (v-lo)/(hi-lo)*(H-2*p);
+  const d = s.map((q,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(q.pct).toFixed(1)).join(" ");
+  const l = s[s.length-1];
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução da projeção de ${esc(s[0].d)} a ${esc(l.d)}">
+    <line x1="${p}" x2="${W-p}" y1="${y(1).toFixed(1)}" y2="${y(1).toFixed(1)}" class="sp-meta"/>
+    <path d="${d}" class="sp-l"/><circle cx="${x(s.length-1).toFixed(1)}" cy="${y(l.pct).toFixed(1)}" r="4" class="sp-p"/></svg>
+    <div class="sp-ax muted"><span>${esc(s[0].d)} · ${pct0(s[0].pct)}</span><span>linha tracejada = 100%</span><span>${esc(l.d)} · ${pct0(l.pct)}</span></div>
+    <small class="muted">Sua projeção em cada atualização real do mês (${s.length} atualizações).</small>`;
+}
+function linhaEvol(ev){
+  if(!ev) return `<span class="muted">A evolução da projeção aparece quando houver pelo menos 2 dias de dados no mês.</span>`;
+  const c1 = ev.d1>0.5?"up":ev.d1<-0.5?"down":"";
+  return `<span>Desde a atualização anterior (${esc(ev.a.d)}): <b class="${c1}">${pts(ev.d1)}</b></span>` +
+    (ev.tend ? `<span>Nos últimos ${ev.n7} dias úteis: <b class="${ev.d7>2?"up":ev.d7<-2?"down":""}">${pts(ev.d7)}</b>, ritmo <b>${ev.tend}</b></span>` : `<span class="muted">Ainda há poucos dias para dizer se o ritmo está subindo ou caindo.</span>`);
+}
+function cardObjetivo(L){
+  const r = ritmoDe(L);
+  if(!r.meta) return "";
+  const ev = evolucao(L.serie);
+  if(r.rest<=0) return `<div class="card intel"><div class="canal-h"><span>Seu mês</span></div><p>Mês encerrado. Realizado: <b>${kr(r.real)}</b>, ${pct0(r.real/r.meta)} da meta.</p></div>`;
+  const prox = MARCOS.find(m => m > (r.pct||0) + 1e-9);
+  const lin = (m, rot) => { const n = r.nec(m); const dif = n - r.media; const au = r.media ? dif/r.media : null;
+    return `<div class="obj-l"><div><b>${rot}</b><span class="muted">${n<=0?"já garantido com o que você vendeu":`média necessária: ${kr(n)} por dia útil`}</span></div><span class="num adic ${n<=0||dif<=0?"up":""}">${n<=0?"✓":dif>0?`+${kr(dif)}/dia<small>a mais que sua média${au!=null?` (+${Math.round(au*100)}%)`:""}</small>`:"já no seu ritmo"}</span></div>`; };
+  let alvo = "";
+  if((r.pct||0) < 1) alvo = (prox < 1 ? lin(prox, `Próximo marco: ${Math.round(prox*100)}%`) : "") + lin(1, "Meta: 100%");
+  else alvo = lin(1, "Manter a meta: 100%") + (prox ? lin(prox, `Próximo marco: ${Math.round(prox*100)}%`) : "");
+  const fimDif = r.proj - r.meta;
+  const max = Math.max(r.media, r.nec(1)||0) * 2 || 1000, passo = max>20000?500:max>5000?100:50;
+  const ini = Math.round(r.media/passo)*passo;
+  return `<div class="card intel">
+    <div class="canal-h"><span>Seu próximo objetivo</span></div>
+    ${r.real < r.meta ? `<div class="falta-m num"><span>Falta vender para a meta</span><b>${kr(r.meta - r.real)}</b><small class="muted">Venda realizada até agora: ${kr(r.real)} de ${kr(r.meta)}.</small></div>` : `<div class="falta-m num"><span>Meta já vendida</span><b class="up">${kr(r.real)}</b><small class="muted">${kr(r.real - r.meta)} acima da meta em venda realizada.</small></div>`}
+    <div class="obj">${alvo}</div>
+    <div class="rit num">
+      <div><span>Vendido até agora</span><b>${kr(r.real)}</b><small>realizado</small></div>
+      <div><span>Sua média atual</span><b>${kr(r.media)}</b><small>por dia útil</small></div>
+      <div><span>Dias úteis restantes</span><b>${dU(r.rest)}</b><small>de ${dU(r.g)}</small></div>
+      <div><span>Fechamento no ritmo (projeção)</span><b>${kr(r.proj)}</b><small class="${fimDif>=0?"up":"down"}">${kr(Math.abs(fimDif))} ${fimDif>=0?"acima":"abaixo"} da meta</small></div>
+    </div>
+    <div class="evo">${linhaEvol(ev)}</div>${ev && ev.s.length>=3 ? sparkline(ev.s) : ""}
+    <details class="sim"><summary>Simular meu fechamento</summary>
+      <label class="sim-l">Se eu vender por dia útil: <b class="num" data-simv>${kr(ini)}</b></label>
+      <input type="range" min="0" max="${Math.ceil(max/passo)*passo}" step="${passo}" value="${ini}" data-sim="${r.real}|${r.rest}|${r.meta}" aria-label="Venda por dia útil">
+      <p class="num" data-simr></p>
+      <small class="muted">Simulação: realizado de hoje + valor por dia × ${dU(r.rest)} dias úteis restantes. Não muda a meta oficial.</small></details>
+  </div>`;
+}
+function simTexto(inp){
+  const [real, rest, meta] = inp.dataset.sim.split("|").map(Number), v = +inp.value, fim = real + v*rest;
+  const box = inp.closest(".sim"); box.querySelector("[data-simv]").textContent = kr(v);
+  box.querySelector("[data-simr]").innerHTML = `Você fecharia o mês com <b>${kr(fim)}</b>, <b>${pct0(meta?fim/meta:null)}</b> da meta.`;
+}
+// ----- Rejeitados -----
+const dataNum = (d, ano) => { const q = String(d).split("/").map(Number); return new Date(q[2] ? (q[2]<100?2000+q[2]:q[2]) : ano, q[1]-1, q[0]); };
+function rejResumo(rej){
+  if(!rej || !rej.lista) return "";
+  const hoje = new Date(), ano = hoje.getFullYear();
+  const todos = Object.values(rej.lista).flat();
+  const tot = todos.reduce((s,o)=>s+o.valor,0);
+  const ref = dataNum((sessao.atualizado||"").slice(0,10), ano); const lim = new Date(ref); lim.setDate(lim.getDate()-8);
+  const rec = todos.filter(o => dataNum(o.data, ano) >= lim).sort((a,b)=>b.valor-a.valor);
+  const nOrc = l => new Set(l.map(o=>String(o.nr).split("-")[0])).size, nForm = l => l.reduce((s,o)=>s+(o.itens||1),0);
+  const cli = new Set(todos.filter(o=>o.cliente).map(o=>o.cliente+"|"+(o.tel||""))).size;
+  return `<div class="card intel"><div class="canal-h"><span>Suas oportunidades</span></div>
+    <div class="rit num">
+      <div><span>Orçamentos em aberto</span><b>${nOrc(todos)}</b><small>${kr(tot)}</small></div>
+      <div><span>Fórmulas neles</span><b>${nForm(todos)}</b><small>no mês</small></div>
+      <div><span>Clientes</span><b>${cli||"–"}</b><small>${cli?"pessoas diferentes":"sem nome no relatório"}</small></div>
+      <div><span>Dos últimos 7 dias</span><b>${nOrc(rec)}</b><small>${kr(rec.reduce((s,o)=>s+o.valor,0))}</small></div>
+    </div>
+    ${rec.length ? `<div class="opo"><span class="muted" style="font-size:.8rem">Maiores valores dos últimos 7 dias, para retomar primeiro:</span>${rec.slice(0,3).map(o=>`<div class="opo-l"><b>Nº ${esc(o.nr)}</b><span class="muted">${esc(o.data)}${o.cliente?` · ${esc(o.cliente)}`:""}</span><span class="num">R$ ${brl(o.valor)}</span></div>`).join("")}</div>` : `<span class="muted">Nenhum orçamento rejeitado nos últimos 7 dias.</span>`}
+    <small class="muted">Antes de ligar, confira o motivo anotado e se já existe um retorno combinado.</small>
+  </div>`;
+}
+// ----- Não recebidas -----
+function nrResumo(itens){
+  if(!sessao.pend || !itens.length) return "";
+  const ref = sessao.pend.ate ? dataNum(sessao.pend.ate, 2026) : new Date();
+  const dias = x => Math.max(0, Math.round((ref - dataNum(x.data, ref.getFullYear()))/864e5));
+  const fx = [["até 2 dias",0,2],["3 a 7 dias",3,7],["8 a 30 dias",8,30],["mais de 30 dias",31,1e9]].map(([n,a,b])=>{ const l = itens.filter(x=>dias(x)>=a && dias(x)<=b); return {n, q:l.length, v:l.reduce((s,x)=>s+x.valor,0)}; }).filter(f=>f.q);
+  const velha = itens.reduce((m,x)=>dias(x)>dias(m)?x:m, itens[0]);
+  return `<div class="card intel"><div class="canal-h"><span>Aguardando o caixa</span></div>
+    <div class="rit num"><div><span>Pendentes</span><b>${itens.length}</b><small>${kr(itens.reduce((s,x)=>s+x.valor,0))}</small></div>
+    <div><span>Mais antiga (idade)</span><b>${dias(velha)} dias</b><small>Nº ${esc(velha.req)}</small></div>
+    <div><span>Caixa em dia</span><b>${(sessao.analise&&sessao.analise.seq)||0}</b><small>dias seguidos</small></div></div>
+    <div class="fx">${fx.map(f=>`<div><span>${f.n}</span><b class="num">${f.q}</b><small class="num">${kr(f.v)}</small></div>`).join("")}</div>
+    <small class="muted">Idade = dias desde a entrada da venda até ${esc(sessao.pend.ate||"o relatório")}. Idade não é atraso: o relatório não traz o prazo de pagamento de cada venda. Comece pelas mais antigas.</small></div>`;
+}
+// ----- Análise: resumo, prioridades, oportunidades -----
+function prioridades(){
+  const out = [];
+  const L = sessao.lojas[0]; if(!L) return out;
+  const r = ritmoDe(L), ano = new Date().getFullYear();
+  const pend = (sessao.pend && sessao.pend.itens) || [];
+  if(pend.length) out.push({imp: pend.reduce((s,x)=>s+x.valor,0), aba:"nr", t:`Passar no caixa ${pend.length} ${pend.length>1?"vendas":"venda"} (${kr(pend.reduce((s,x)=>s+x.valor,0))})`, d:"São vendas suas que ainda não entraram no caixa."});
+  const rej = sessao.lojas.map(x=>x.rej).filter(Boolean);
+  const ref = dataNum((sessao.atualizado||"").slice(0,10), ano); const lim = new Date(ref); lim.setDate(lim.getDate()-8);
+  const rec = rej.flatMap(x=>Object.values(x.lista||{}).flat()).filter(o=>dataNum(o.data, ano) >= lim).sort((a,b)=>b.valor-a.valor).slice(0,3);
+  if(rec.length) out.push({imp: rec.reduce((s,o)=>s+o.valor,0), aba:"rej", t:`Retomar ${rec.length>1?`os ${rec.length} orçamentos`:"o orçamento"} de maior valor da semana (${kr(rec.reduce((s,o)=>s+o.valor,0))})`, d:"Orçamentos recentes têm mais chance de virar venda."});
+  if(r.meta && r.rest>0 && (r.pct||0) < 1){ const prox = MARCOS.find(m => m > (r.pct||0)+1e-9); const n = r.nec(prox);
+    out.push({imp: r.meta*prox - r.proj, aba:"vendas", t:`Vender ${kr(n)} por dia útil para chegar a ${Math.round(prox*100)}%`, d:`Hoje sua média é ${kr(r.media)} por dia útil.`}); }
+  return out.sort((a,b)=>b.imp-a.imp).slice(0,3);
+}
+function resumoHoje(){
+  const L = sessao.lojas[0]; if(!L) return "";
+  const r = ritmoDe(L); if(!r.meta) return "";
+  const ev = evolucao(L.serie);
+  let t = r.rest<=0 ? `Você fechou o mês com ${pct0(r.real/r.meta)} da meta.` : `No ritmo de hoje, você fecha o mês em <b>${pct0(r.pct)}</b> da meta (${kr(r.proj)}).`;
+  if(ev && ev.tend) t += ev.tend==="estável" ? " Seu ritmo está estável na última semana." : ev.tend==="acelerando" ? ` Seu ritmo subiu ${pts(ev.d7).replace("+","")} na última semana.` : ` Seu ritmo caiu ${pts(-ev.d7)} na última semana.`;
+  if(r.rest>0){
+    if((r.pct||0) >= 1) t += ` Para manter a meta, bastam ${kr(r.nec(1))} por dia útil; sua média é ${kr(r.media)}.`;
+    else { const prox = MARCOS.find(m => m > (r.pct||0)+1e-9); t += ` O próximo marco é ${Math.round(prox*100)}%: ${kr(r.nec(prox))} por dia útil nos ${dU(r.rest)} dias que faltam.`; }
+  }
+  const op = oportunidadesCat(L)[0];
+  if(op) t += ` O indicador com mais peso em reais agora é <b>${esc(op.n.toLowerCase())}</b>.`;
+  return `<div class="card an intel">${tit("Seu resumo de hoje")}<p>${t}</p></div>`;
+}
+function oportunidadesCat(L){
+  // déficit projetado em reais por categoria (meta − projeção); categorias pequenas pesam pelo valor, não pelo %
+  return L.canais.length ? CATS.map(([c,n])=>{ const m = L.canais.reduce((s,x)=>s+(x.meta[c]||0),0), p = L.canais.reduce((s,x)=>s+(x.proj[c]||0),0);
+    return {c, n, m, p, gap: m - p}; }).filter(o=>o.m>0 && o.gap>0).sort((a,b)=>b.gap-a.gap) : [];
+}
+function blocoOportunidades(L){
+  const ops = oportunidadesCat(L); const r = ritmoDe(L);
+  if(!ops.length) return `<div class="card an">${tit("Suas oportunidades de melhoria")}<p class="muted">Todas as suas categorias projetam a meta. Siga assim.</p></div>`;
+  return `<div class="card an">${tit("Suas oportunidades de melhoria")}${ops.slice(0,2).map(o=>`<div class="obj-l"><div><b>${esc(o.n)}</b><span class="muted">projeta ${kr(o.p)} de ${kr(o.m)} (${pct0(o.p/o.m)})</span></div><span class="num">falta ${kr(o.gap)}${r.rest>0?`<small class="muted"> · ${kr(o.gap/r.rest)}/dia</small>`:""}</span></div>`).join("")}<small class="muted">Ordenado pelo valor em reais que falta, não pelo percentual.</small></div>`;
+}
+
 function telaConsultora(){
   const lojas = sessao.lojas;
   const L0 = lojas[0];
@@ -723,7 +933,7 @@ function telaConsultora(){
   if(aba==="an"){ app.innerHTML = h + telaAnaliseVend() + `</div></main>`; ligar(); return; }
   if(aba==="rej"){
     let tem = false;
-    for(const L of visiveis){ if(L.rej){ tem = true; h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">${lojas.length>1?`<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`:""}${vitoria(L.rej)}${motivacao(L.rej)}${blocoRej(L.rej, "Seus orçamentos rejeitados", L.slug)}</section>`; } }
+    for(const L of visiveis){ if(L.rej){ tem = true; h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">${lojas.length>1?`<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`:""}${vitoria(L.rej)}${motivacao(L.rej)}${rejResumo(L.rej)}${blocoRej(L.rej, "Seus orçamentos rejeitados", L.slug)}</section>`; } }
     if(!tem) h += `<div class="card vazio">Ainda não há orçamentos rejeitados registrados para você.</div>`;
     app.innerHTML = h + `</div></main>`; ligar(); return;
   }
@@ -731,7 +941,7 @@ function telaConsultora(){
   for(const L of visiveis){
     h += `<section data-loja="${esc(L.slug)}" style="display:flex;flex-direction:column;gap:12px">`;
     if(lojas.length>1) h += `<h2 class="sec-title"><span class="chip"></span>${esc(L.loja)}</h2>`;
-    h += destaque(L.canais) + `<div class="canais">${L.canais.map(cartaoCanal).join("")}</div>`;
+    h += destaque(L.canais) + cardObjetivo(L) + `<div class="canais">${L.canais.map(c=>cartaoCanal(c, L.canais.length===1 && !!somaC(L,"meta"))).join("")}</div>`;
     h += tabelas(L.canais) + `</section>`;
   }
   h += legenda + `<p class="muted" style="font-size:.8rem;margin:0">Projeção = quanto você fecha o mês se mantiver o ritmo de hoje. % = projeção ÷ meta.</p></div></main>`;
@@ -895,7 +1105,7 @@ const FRASES = [
  "Cada não de hoje ensina o sim de amanhã.",
 ];
 const ELOGIOS_TODOS = ["No ritmo da meta","Fórmulas em alta","Marca própria em alta","Revenda em alta","Rejeição baixa","Caixa em dia","Sem pendências","Acima do mês passado","Cliente recuperado"];
-const COMO_GANHAR = {"No ritmo da meta":"projetar 100% ou mais da meta do mês","Fórmulas em alta":"projetar 100% ou mais da meta de fórmulas","Marca própria em alta":"projetar 100% ou mais da meta de marca própria","Revenda em alta":"projetar 100% ou mais da meta de revenda","Rejeição baixa":"ter 30% ou menos de orçamentos rejeitados","Caixa em dia":"não deixar venda do último dia sem passar no caixa","Sem pendências":"não ter nenhuma venda esperando para passar no caixa","Acima do mês passado":"projetar um % maior do que você fechou no mês passado","Cliente recuperado":"ter um orçamento rejeitado que virou venda"};
+const COMO_GANHAR = {"No ritmo da meta":"projetar 100% ou mais da meta do mês","Fórmulas em alta":"projetar 100% ou mais da meta de fórmulas","Marca própria em alta":"projetar 100% ou mais da meta de marca própria","Revenda em alta":"projetar 100% ou mais da meta de revenda","Rejeição baixa":"ter 30% ou menos de orçamentos rejeitados","Caixa em dia":"não deixar venda do último dia sem passar no caixa","Sem pendências":"não ter nenhuma venda esperando para passar no caixa","Acima do mês passado":"projetar um % maior do que você fechou no mês passado","Cliente recuperado":"ter um orçamento rejeitado com venda confirmada pelo caixa. Hoje fica em verificação: falta o relatório de vendas aprovadas com o número do orçamento"};
 const NIVEIS_MED = [1,3,6,10,15]; // dias no mês para cada nível (igual ao gerar_app.py);
 const diaDoAno = () => { const d = new Date(); return Math.floor((d - new Date(d.getFullYear(),0,0)) / 864e5); };
 const dm = s => s ? s.slice(8,10)+"/"+s.slice(5,7) : "";
@@ -928,7 +1138,7 @@ function telaAnaliseVend(){
   h += `<div class="card an"><div class="anel-top">${tit("Suas medalhas do mês")}${an.seq>1?`<span class="anseq">${an.seq} dias seguidos com o caixa em dia</span>`:""}</div>
     <div class="anres"><b>${conq}</b><span>de ${ELOGIOS_TODOS.length} medalhas conquistadas este mês</span></div>
     <div class="angrid">${meds.map(([n,q])=>{ const lv = nivel(q), prox = NIVEIS_MED[lv];
-      if(!lv) return `<div class="anbadge off"><span class="anmed">${STAR}</span><b>${esc(n)}</b><small>a conquistar</small></div>`;
+      if(!lv) return `<div class="anbadge off"><span class="anmed">${STAR}</span><b>${esc(n)}</b><small>${n==="Cliente recuperado"?"em verificação":"a conquistar"}</small></div>`;
       return `<div class="anbadge nv nv${lv}"><span class="anmed">${STAR3D}</span><b>${esc(n)}</b><span class="nvdots" aria-label="nível ${lv} de 5">${[1,2,3,4,5].map(k=>`<i class="${k<=lv?"on":""}"></i>`).join("")}</span><small>${lv===5?"nível máximo":`nível ${lv}`}</small>${prox?`<span class="nvfalta">${prox-q} ${prox-q>1?"dias":"dia"} para o nível ${lv+1}</span>`:""}</div>`; }).join("")}</div>
     ${falta.length?`<details class="anfalta"><summary>Como ganhar as outras medalhas</summary><ul>${falta.map(n=>`<li><b>${esc(n)}</b>: ${esc(COMO_GANHAR[n]||"")}</li>`).join("")}</ul></details>`:""}
     <small class="muted">Cada medalha sobe de nível a cada dia que você repete a conquista, e a estrela fica mais dourada. No dia 1º do mês elas recomeçam.</small></div>`;
@@ -1026,7 +1236,11 @@ function ligar(){
     } else { try{ cb.checked?localStorage.setItem("nr:"+nr,"1"):localStorage.removeItem("nr:"+nr); }catch(e){} }
     cb.closest(".nr").classList.toggle("feito", cb.checked);
   });
-  app.querySelectorAll("[data-aba]").forEach(b=>b.onclick=()=>{aba=b.dataset.aba;render();});
+  app.querySelectorAll("[data-aba]").forEach(b=>b.onclick=()=>{aba=b.dataset.aba;render();if(b.classList.contains("pri-b"))scrollTo(0,0);});
+  app.querySelectorAll("[data-sim]").forEach(inp=>{ inp.oninput=()=>simTexto(inp); simTexto(inp); });
+  app.querySelectorAll("[data-rjf]").forEach(sl=>sl.onchange=()=>{ rejFiltro = sl.value; render(); });
+  app.querySelectorAll("[data-nrc]").forEach(sl=>sl.onchange=()=>{ nrCanal = sl.value; render(); });
+  app.querySelectorAll("[data-irnr]").forEach(b=>b.onclick=()=>{ nrCanal = ""; render(); const el = document.getElementById("nr-"+b.dataset.irnr); if(el){ const d = el.closest("details"); if(d) d.open = true; el.scrollIntoView({block:"center"}); el.classList.add("pisca"); const ta = el.querySelector("textarea"); if(ta) ta.focus({preventScroll:true}); } });
   app.querySelectorAll("[data-eqord]").forEach(b=>b.onclick=()=>{eqOrd=b.dataset.eqord;render();});
   app.querySelectorAll("[data-rj]").forEach(tr=>{const t=()=>{rjAberto = rjAberto===tr.dataset.rj?null:tr.dataset.rj; render();}; tr.onclick=t; tr.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();t();}};});
   app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{lojaSel=+b.dataset.i;render();});
