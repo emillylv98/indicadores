@@ -335,6 +335,61 @@ tr.tot td{font-weight:700;border-bottom:0}
 .rjt .olist>div>span:nth-of-type(2){grid-column:1/-1}
 .rejed select{padding:6px 8px;font:inherit;background:var(--surface);color:inherit;border:1px solid var(--line);border-radius:8px}
 .rejed textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;background:var(--surface);color:inherit}
+/* ===== Análise do vendedor (.anv): --ac é a cor da loja com contraste AA sobre o cartão, no claro e no escuro */
+.anv{display:flex;flex-direction:column;gap:18px;--ac:#006465;--acs:#e6f1ee;--fill:#00807A;--gold:#8a5a00;--ambar:#8a5600}
+[data-loja="teotonio"] .anv{--ac:#1f4fa0;--acs:#e8f0fb;--fill:#2f6fc4}
+[data-loja="guarai"] .anv{--ac:#a8480c;--acs:#fdf0e4;--fill:#d2601a}
+[data-loja="lem"] .anv{--ac:#2a5f9e;--acs:#e9f0f8;--fill:#2f6db5}
+:root[data-theme="dark"] .anv{--ac:#7fd6c6;--acs:#1b2b28;--fill:#4db3a2;--gold:#f0bb5a;--ambar:#f0bb5a}
+:root[data-theme="dark"] [data-loja="teotonio"] .anv{--ac:#9cc6f0;--acs:#1a2733;--fill:#5a9fe0}
+:root[data-theme="dark"] [data-loja="guarai"] .anv{--ac:#f7b36a;--acs:#2d2318;--fill:#e0843c}
+:root[data-theme="dark"] [data-loja="lem"] .anv{--ac:#9dc3ee;--acs:#1b2632;--fill:#5b97d8}
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]) .anv{--ac:#7fd6c6;--acs:#1b2b28;--fill:#4db3a2;--gold:#f0bb5a;--ambar:#f0bb5a}
+:root:not([data-theme="light"]) [data-loja="teotonio"] .anv{--ac:#9cc6f0;--acs:#1a2733;--fill:#5a9fe0}
+:root:not([data-theme="light"]) [data-loja="guarai"] .anv{--ac:#f7b36a;--acs:#2d2318;--fill:#e0843c}
+:root:not([data-theme="light"]) [data-loja="lem"] .anv{--ac:#9dc3ee;--acs:#1b2632;--fill:#5b97d8}}
+.anv .card:not(.anverso) small,.anv .muted{line-height:1.45}.anv .card:not(.anverso) small{color:var(--muted);font-size:.8rem}
+.anv .canal-h{color:var(--muted)}
+.anv .pri-b{border-color:var(--ac);color:var(--ac);background:transparent;padding:9px 14px;min-height:40px;font-size:.88rem;align-self:flex-start;margin-top:6px}
+.prs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.prs li{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}.prs li:first-child{border-top:0;padding-top:0}.prs li:last-child{padding-bottom:0}
+.prs li>div{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.prs p{font-size:.95rem}
+.pr-i{flex:none;width:36px;height:36px;border-radius:11px;background:var(--acs);color:var(--ac);display:grid;place-items:center}
+.pok{display:flex;gap:10px;align-items:center;background:var(--good-bg);border-radius:12px;padding:10px 12px;font-size:.88rem}.pok svg{color:var(--good);flex:none}.pok.esp{background:var(--track)}.pok.esp svg{color:var(--muted)}
+.pg-t{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.anv .anres{align-items:baseline}.anv .anres b{color:var(--ac);font-size:2.9rem}.anv .anres span{font-size:.92rem}
+.sit{font-size:.76rem;font-weight:700;border-radius:99px;padding:5px 11px;background:var(--track);color:var(--ink)}
+.sit.ok{background:var(--good-bg);color:var(--good)}.sit.am{background:var(--warn-bg);color:var(--ambar)}.sit.at{background:var(--bad-bg);color:var(--bad)}
+.evl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.9rem}.evl li{display:flex;gap:8px;align-items:flex-start}.evl svg{flex:none;margin-top:1px;color:var(--muted)}.evl .up svg{color:var(--good)}.evl .dn svg{color:var(--ambar)}
+.objv{background:var(--acs);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}.objv .anlbl2{color:var(--ac)}.objv p{font-size:1rem}.objv p b{font-size:1.12rem;color:var(--ac)}
+.ob-b{display:flex;align-items:center;gap:10px;font-size:.95rem}.ob-t{flex:1;height:12px;border-radius:99px;background:color-mix(in srgb,var(--ac) 20%,var(--surface));overflow:hidden}.ob-t i{display:block;height:100%;border-radius:99px;background:var(--fill)}
+.ob-g{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.ob-g div{display:flex;flex-direction:column;border-top:1px solid color-mix(in srgb,var(--ac) 22%,transparent);padding-top:7px;min-width:0}.ob-g span{font-size:.78rem;color:var(--muted);line-height:1.3}.ob-g b{font-size:1.05rem}
+.bm-a{position:relative;display:flex;gap:10px;align-items:flex-end}.bm-m{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.5;z-index:1}
+.bm-b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0}.bm-b span{font-size:.8rem;font-weight:700;color:var(--muted);position:relative;z-index:2;background:var(--surface);border-radius:5px;padding:0 4px;line-height:1.25}.bm-b i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:var(--l3)}
+.bm-b.cur i{background:var(--fill)}.bm-b.cur span{color:var(--ac);font-size:.92rem}
+.bm-x{display:flex;gap:10px;margin-top:5px}.bm-x small{flex:1;text-align:center;white-space:nowrap}.anv .bm-x .cur{color:var(--ac)!important;font-weight:700}
+.bm-l{display:flex;align-items:center;gap:7px;margin-top:6px}.bm-l i{width:20px;border-top:2px dashed var(--ink);opacity:.5}
+.tls{display:grid;gap:8px}.tls.t2{grid-template-columns:1fr 1fr}.tls.t3{grid-template-columns:repeat(3,1fr)}.tls div{background:var(--track);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}.tls span{font-size:.75rem;color:var(--muted);line-height:1.3}.tls b{font-size:1.02rem}
+.anv .anf span{font-size:.88rem}.anv .anf span.anchk{color:var(--good)}
+.mais summary{cursor:pointer;font-weight:600;font-size:.88rem;color:var(--ac);padding:6px 0}.mais[open]>summary{margin-bottom:8px}
+.evs{display:flex;flex-direction:column}.ev{display:flex;flex-direction:column;gap:6px;padding:14px 0;border-top:1px solid var(--line)}.ev:first-child{border-top:0;padding-top:0}.ev:last-child{padding-bottom:0}
+.ev{display:block}.ev summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px}.ev summary::-webkit-details-marker{display:none}.ev p{margin-top:8px}.ev small{display:block;margin-top:5px}
+.ev-b{display:block}.ev-l{display:flex;justify-content:space-between}.ev-l em{font-style:normal;font-weight:600;color:var(--ac)}.ev-l em::after{content:"Ver como"}.ev[open] .ev-l em::after{content:"Fechar"}
+.ev-h{display:flex;justify-content:space-between;gap:10px}.ev-b,.mbar{height:8px;border-radius:99px;background:var(--track);overflow:hidden}.ev-b i,.mbar i{display:block;height:100%;border-radius:99px;background:var(--fill)}.ev-l{font-size:.82rem;color:var(--muted)}.ev p{font-size:.92rem}
+.mtop{display:flex;flex-direction:column;gap:8px}.mtop b{font-family:var(--f-display);font-size:1.5rem;color:var(--ac)}.meds .mbar{flex:1;display:block}.meds .mbar.g{height:10px;flex:none}.meds .mbar i{background:#e0a106}
+.mgr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.mdc{grid-column:span 2;font:inherit;color:inherit;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+.mgr.r4 .mdc:nth-last-child(-n+4),.mgr.r2 .mdc:nth-last-child(-n+2){grid-column:span 3}.mgr.r1 .mdc{grid-column:span 6}
+.mdc b{font-size:.8rem;line-height:1.25}.mdc small{margin-top:auto}.mdc[aria-expanded="true"]{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.mpc{display:flex;align-items:center;gap:6px;width:100%}.mpc em{font-style:normal;font-size:.74rem;font-weight:700;color:var(--muted)}
+.mexp{background:var(--acs);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;font-size:.88rem}.mexp[hidden]{display:none}
+.mgp{display:flex;flex-direction:column;gap:8px}.mdl{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.mdl summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none}.mdl summary::-webkit-details-marker{display:none}.mdl p{font-size:.85rem;margin-top:8px;color:var(--muted)}
+.mst{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--track);color:var(--muted)}.mdt{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;align-items:flex-start}.mdt b{font-size:.9rem}
+.hisc{display:block}.hisc[open] .hm{margin-top:12px}.hisc summary{cursor:pointer}.hisc summary .canal-h{display:inline-flex}.hm ul{list-style:none;margin:6px 0 0;padding:0}.hm li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:.88rem}
+:root[data-theme="dark"] .anv .nv5{background:linear-gradient(160deg,#2f2813,#241f12)!important;border-color:#7a6120!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .anv .nv5{background:linear-gradient(160deg,#2f2813,#241f12)!important;border-color:#7a6120!important}}
+@media (max-width:350px){.tls.t3{grid-template-columns:1fr 1fr}.tls span{overflow-wrap:anywhere}}
+.anv summary{color:var(--ink)}.anv .mais>summary{color:var(--ac)}
 </style>
 
 <div id="app"></div>
@@ -1113,36 +1168,220 @@ const tit = t => `<div class="canal-h"><span>${esc(t)}</span></div>`;
 const STAR = `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.8 6.3 20l1.4-6.3L2.9 9.4l6.4-.7z" fill="currentColor"/></svg>`;
 const STAR3D = `<svg class="st3" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="sg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffe066"/><stop offset="1" stop-color="#f4b400"/></linearGradient><linearGradient id="sg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset=".5" stop-color="#f2b705"/><stop offset="1" stop-color="#d18f00"/></linearGradient><linearGradient id="sg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5c93a"/><stop offset=".55" stop-color="#d99a00"/><stop offset="1" stop-color="#a86c00"/></linearGradient><linearGradient id="sg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d49500"/><stop offset=".55" stop-color="#9a6200"/><stop offset="1" stop-color="#6e4300"/></linearGradient><radialGradient id="sgl"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#fff6c8" stop-opacity=".6"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient><radialGradient id="sgs"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff3b0"/><stop offset="1" stop-color="#f2b705"/></radialGradient></defs><ellipse cx="50" cy="96" rx="26" ry="3" fill="#000" opacity=".12"/><path d="M50.0,54.0 L38.8,38.6 L50.0,7.0Z" fill="url(#sg3)"/><path d="M50.0,54.0 L50.0,7.0 L61.2,38.6Z" fill="url(#sg1)"/><path d="M50.0,54.0 L61.2,38.6 L94.7,39.5Z" fill="url(#sg2)"/><path d="M50.0,54.0 L94.7,39.5 L68.1,59.9Z" fill="url(#sg0)"/><path d="M50.0,54.0 L68.1,59.9 L77.6,92.0Z" fill="url(#sg1)"/><path d="M50.0,54.0 L77.6,92.0 L50.0,73.0Z" fill="url(#sg0)"/><path d="M50.0,54.0 L50.0,73.0 L22.4,92.0Z" fill="url(#sg1)"/><path d="M50.0,54.0 L22.4,92.0 L31.9,59.9Z" fill="url(#sg2)"/><path d="M50.0,54.0 L31.9,59.9 L5.3,39.5Z" fill="url(#sg1)"/><path d="M50.0,54.0 L5.3,39.5 L38.8,38.6Z" fill="url(#sg3)"/><path d="M50,7 L61.2,38.6 L94.7,39.5 L68.1,59.9 L77.6,92 L50,73 L22.4,92 L31.9,59.9 L5.3,39.5 L38.8,38.6Z" fill="none" stroke="#8a5a00" stroke-width=".9" stroke-linejoin="round"/><path d="M50,54 L50,7 M50,54 L94.7,39.5 M50,54 L77.6,92 M50,54 L22.4,92 M50,54 L5.3,39.5" stroke="#fff6c8" stroke-width=".8" opacity=".75"/><circle cx="46" cy="44" r="13" fill="url(#sgl)"/><path class="sp sp1" transform="translate(84 14) scale(1.1)" d="M0,-10 C.9,-2.2 2.2,-.9 10,0 C2.2,.9 .9,2.2 0,10 C-.9,2.2 -2.2,.9 -10,0 C-2.2,-.9 -.9,-2.2 0,-10Z" fill="url(#sgs)"/><path class="sp sp2" transform="translate(14 82) scale(.7)" d="M0,-10 C.9,-2.2 2.2,-.9 10,0 C2.2,.9 .9,2.2 0,10 C-.9,2.2 -2.2,.9 -10,0 C-2.2,-.9 -.9,-2.2 0,-10Z" fill="url(#sgs)"/></svg>`;
 const CHK = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-function mesesBarras(meses){
-  if(!meses || !meses.length) return "";
-  const mx = Math.max(1, ...meses.map(m=>m.pct||0));
-  return `<div class="anbars">${meses.map(m=>`<div class="anbar${m.atual?" cur":""}"><span>${pct0(m.pct)}</span><i style="height:${Math.max(6,Math.round((m.pct||0)/mx*90))}px"></i><small>${esc(m.mes)}${m.atual?" (agora)":""}</small></div>`).join("")}</div>`;
+// ===== Análise do vendedor: tudo calculado com os dados do próprio login =====
+const ICO = {
+  alvo:`<path d="M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8M17 4h3v3"/>`,
+  orc:`<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4"/>`,
+  caixa:`<path d="M4 9h16v11H4zM7 9V4h10v5M8 14h8"/>`,
+  sobe:`<path d="M4 17l6-6 4 4 6-8M15 7h5v5"/>`,
+  desce:`<path d="M4 7l6 6 4-4 6 8M15 17h5v-5"/>`,
+  igual:`<path d="M4 12h16M15 7l5 5-5 5"/>`,
+  lupa:`<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5"/>`};
+const ico = n => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`;
+const MESN = {Jan:"janeiro",Fev:"fevereiro",Mar:"março",Abr:"abril",Mai:"maio",Jun:"junho",Jul:"julho",Ago:"agosto",Set:"setembro",Out:"outubro",Nov:"novembro",Dez:"dezembro"};
+const mesN = m => MESN[m] || String(m).toLowerCase();
+// diferença entre os percentuais como aparecem na tela (arredondados), para a conta bater com o que a pessoa lê
+const difP = (a, b) => (Math.round(a*100) - Math.round(b*100))/100;
+const pontos = v => { const n = Math.max(1, Math.round(Math.abs(v)*100)); return `${n} ${n>1?"pontos percentuais":"ponto percentual"}`; };
+const pl = (n, um, varios) => `${n} ${n===1?um:varios}`;
+// soma as lojas da pessoa, com a mesma projeção da aba Vendas
+function minhaBase(){
+  const rs = sessao.lojas.map(ritmoDe).filter(r=>r.meta); if(!rs.length) return null;
+  const t = f => rs.reduce((s,r)=>s+r[f],0), rest = Math.max(...rs.map(r=>r.rest));
+  const cat = {}; for(const [c,n] of CATS){ const q = f => sessao.lojas.reduce((s,L)=>s+L.canais.reduce((a,x)=>a+(x[f][c]||0),0),0); cat[c] = {c, n, meta:q("meta"), real:q("real"), proj:q("proj")}; }
+  return {meta:t("meta"), real:t("real"), proj:t("proj"), media:t("media"), rest, pct:t("proj")/t("meta"), cat};
+}
+// projeção em cada atualização; quem atende em mais de uma loja usa só as datas em que todas têm número
+function minhaSerie(){
+  const ls = sessao.lojas.filter(L=>(L.serie||[]).length && somaC(L,"meta")); if(!ls.length) return [];
+  const mt = ls.map(L=>somaC(L,"meta")), tot = mt.reduce((a,b)=>a+b,0);
+  return ls[0].serie.map(x=>{ const xs = ls.map(L=>L.serie.find(y=>y.d===x.d && y.pct!=null)); return xs.every(Boolean) ? {d:x.d, j:x.j, pct:xs.reduce((s,y,i)=>s+y.pct*mt[i],0)/tot} : null; }).filter(Boolean);
+}
+// últimos 7 dias úteis; o começo do mês (menos de 3 dias úteis) fica fora porque a projeção ainda oscila muito
+function tendencia(s){
+  s = s.filter(x=>x.j>=3); if(s.length<4) return null;
+  const u = s[s.length-1], b = s.filter(x=>u.j-x.j >= 7).pop() || s[0], dj = u.j-b.j;
+  return dj >= 3 ? {dif:difP(u.pct,b.pct), de:b.pct, dias:Math.round(dj), d:b.d} : null;
+}
+// próximo marco: de 5 em 5 pontos até 100%; perto do fim do mês o passo diminui para continuar alcançável
+function proximoAlvo(b){
+  if(b.pct >= 1) return 1;
+  let m = Math.floor(b.pct*20 + 1e-9)/20 + .05; if(m - b.pct < .015) m += .05; if(b.pct >= .945) m = 1;
+  const nec = x => (b.meta*x - b.real)/b.rest, ok = x => nec(x) - b.media <= .5*b.media;
+  for(const x of [Math.min(1,m), Math.ceil(b.pct*100+2)/100, Math.ceil(b.pct*100+.5)/100]) if(x<=1 && ok(x)) return x;
+  return Math.min(1, Math.ceil(b.pct*100+.5)/100);
+}
+// orçamentos rejeitados dos últimos 7 dias ainda sem contato anotado, e os retornos marcados para hoje
+function orcsParaRetomar(){
+  const hoje = dataLocal(new Date()), ano = new Date().getFullYear(), por = {}, mot = {};
+  const lim = dataNum((sessao.atualizado||"").slice(0,10), ano); lim.setDate(lim.getDate()-8);
+  for(const L of sessao.lojas) for(const [cn, l] of Object.entries((L.rej && L.rej.lista) || {})) for(const o of l){
+    const d = dataNum(o.data, ano); if(d > new Date()) d.setFullYear(d.getFullYear()-1);
+    const nb = String(o.nr).split("-")[0], k = L.slug+"|"+(cn||"geral")+"|"+nb, s = rejsSalvos.get(k);
+    if(s && s.motivo) mot[k] = s.motivo;
+    const ret = s && !s.resolvido && s.retomar_em && s.retomar_em <= hoje;
+    if(!ret && (d < lim || (s && (s.motivo || s.resolvido)))) continue;
+    (por[k] = por[k] || {nb, v:0, ret:!!ret}).v += o.valor;
+  }
+  const c = {}; Object.values(mot).forEach(m=>c[m]=(c[m]||0)+1);
+  const top = Object.entries(c).sort((a,b)=>b[1]-a[1]);
+  const l = Object.values(por).sort((a,b)=>(b.ret-a.ret) || b.v-a.v);
+  return {l, v:l.reduce((s,x)=>s+x.v,0), motivos:Object.keys(mot).length, top: top.length && (top.length===1 || top[0][1]>top[1][1]) ? top[0] : null};
+}
+const maiorEspaco = b => Object.values(b.cat).map(o=>({...o, gap:o.meta-o.proj})).filter(o=>o.meta>=100 && o.gap >= Math.max(100, b.meta*.005)).sort((x,y)=>y.gap-x.gap);
+function cardPrioridades(b, orc){
+  const it = [];
+  if(b && b.rest>0 && b.real < b.meta){
+    const alvo = proximoAlvo(b), nec = Math.max(0,(b.meta*alvo - b.real)/b.rest), dif = nec - b.media;
+    if(b.pct < 1) it.push({i:"alvo", t:"Aproximar-se da meta", d:`Venda <b>${kr(nec)}</b> por dia útil para chegar a ${Math.round(alvo*100)}% da meta.`, p:`São ${kr(dif)} a mais por dia do que a sua média de hoje.`, a:"vendas", bt:"Ver vendas"});
+    else it.push({i:"alvo", t:"Confirmar a sua meta", d:`Faltam <b>${kr(b.meta-b.real)}</b> para vender a meta inteira.`, p:`Bastam ${kr(nec)} por dia útil. A sua média é ${kr(b.media)}.`, a:"vendas", bt:"Ver vendas"});
+  }
+  if(orc.l.length){
+    const r = orc.l.filter(x=>x.ret), g = (r.length ? r : orc.l).slice(0,3), v = g.reduce((s,x)=>s+x.v,0), n = g.length, ns = g.map(x=>"nº\u00a0"+esc(x.nb)).join(", ").replace(/, ([^,]*)$/, " e $1");
+    it.push({i:"orc", t:r.length?"Fazer os retornos de hoje":"Recuperar oportunidades", d:`${pl(n,"orçamento","orçamentos")} ${n>1?"somam":"de"} <b>${kr(v)}</b>: ${ns}.`,
+      p:r.length ? (n>1 ? "Você marcou retorno com estes clientes." : "Você marcou retorno com este cliente.") : n>1 ? "São os de maior valor dos últimos 7 dias, ainda sem contato anotado." : "É dos últimos 7 dias e ainda está sem contato anotado.", a:"rej", bt:"Ver orçamentos"});
+  }
+  let ok = "";
+  if(sessao.pend){
+    const ano = new Date().getFullYear(), todos = (sessao.pend.itens||[]).filter(x=>!extraNR(x)), l = todos.filter(x=>!feitoDe(x)).sort((x,y)=>dataNum(x.data,ano)-dataNum(y.data,ano));
+    if(l.length) it.push({i:"caixa", t:"Organizar o caixa", d:`${pl(l.length,"venda pendente","vendas pendentes")} ${l.length>1?"somam":"de"} <b>${kr(l.reduce((s,x)=>s+x.valor,0))}</b>.`, p:`${l.length>1?"Comece pela mais antiga, de":"É de"} ${esc(l[0].data.slice(0,5))}. O caixa confirma a baixa.`, a:"nr", bt:"Ver pendências"});
+    else if(!todos.length) ok = `<div class="pok">${CHK}<span><b>Caixa em dia.</b> Nenhuma venda sua está pendente.</span></div>`;
+    else ok = `<div class="pok esp">${ico("caixa")}<span>Você marcou ${pl(todos.length,"venda","vendas")}. O caixa confirma na próxima atualização.</span></div>`;
+  }
+  // com a meta projetada, sobra espaço para olhar a categoria com maior diferença em reais
+  if(it.length < 3 && b && b.pct >= 1 && b.rest>0){ const o = maiorEspaco(b)[0]; if(o) it.push({i:"sobe", t:`Olhar para ${esc(o.n.toLowerCase())}`, d:`Mais <b>${kr(o.gap/b.rest)}</b> por dia útil completam a meta da categoria.`, p:`Ela projeta ${pct0(o.proj/o.meta)}, e é a que tem mais espaço em reais.`, a:"vendas", bt:"Ver vendas"}); }
+  if(!it.length && !ok) return "";
+  return `<div class="card an">${tit("Suas prioridades de hoje")}${it.length?`<ol class="prs">${it.slice(0,3).map(x=>`<li><span class="pr-i">${ico(x.i)}</span><div><b>${x.t}</b><p class="num">${x.d}</p><small>${x.p}</small><button class="pri-b" data-aba="${x.a}">${x.bt}</button></div></li>`).join("")}</ol>`:""}${ok}</div>`;
+}
+function barrasMeses(meses){
+  const ms = (meses||[]).filter(m=>m.pct!=null); if(!ms.length) return "";
+  const mx = Math.max(1.08, ...ms.map(m=>m.pct)), H = 96;
+  return `<div class="bm" role="img" aria-label="${ms.map(m=>`${esc(m.mes)} ${pct0(m.pct)}${m.atual?" projetado":""}`).join(", ")}"><div class="bm-a" style="height:${H+20}px"><i class="bm-m" style="bottom:${(H/mx).toFixed(1)}px"></i>${ms.map(m=>`<div class="bm-b${m.atual?" cur":""}"><span class="num">${pct0(m.pct)}</span><i style="height:${Math.max(6,Math.round(m.pct/mx*H))}px"></i></div>`).join("")}</div>
+    <div class="bm-x">${ms.map(m=>`<small${m.atual?` class="cur"`:""}>${esc(m.mes)}${m.atual?" (agora)":""}</small>`).join("")}</div><small class="bm-l"><i></i>100% da meta</small></div>`;
+}
+// leitura curta da situação: compara a pessoa com ela mesma e sempre cita o número que a sustenta
+function leitura(b, t, ant, best){
+  const p = pct0(b.pct), sub = t && t.dif >= .02, cai = t && t.dif <= -.02, de = t ? pct0(t.de) : "", em = t ? `em ${t.dias} dias úteis` : "";
+  const rec = best && b.pct > best.pct, acima = ant && b.pct > ant.pct;
+  if(b.rest<=0) return ["", "Mês encerrado", `Você fechou com ${pct0(b.real/b.meta)} da meta.`];
+  if(b.real >= b.meta) return ["ok", "Meta vendida", `Você já vendeu a meta inteira, com ${dU(b.rest)} dias úteis pela frente.${rec?` E projeta acima do seu melhor mês do ano, ${mesN(best.mes)}.`:""}`];
+  if(Math.max(...sessao.lojas.map(L=>L.diasRealizados||0)) < 3) return ["", "Começo do mês", "Com poucos dias lançados, a projeção ainda muda bastante de um dia para o outro."];
+  if(b.pct >= 1){
+    if(cai) return ["am", "Acima da meta, com ritmo menor", `A projeção passou de ${de} para ${p} ${em} e continua acima da meta. Manter ${kr((b.meta-b.real)/b.rest)} por dia útil já confirma o resultado.`];
+    if(rec) return ["ok", "Superando o seu histórico", `Nenhum mês fechado deste ano chegou a ${p}. O seu melhor foi ${mesN(best.mes)}, com ${pct0(best.pct)}.`];
+    return ["ok", sub ? "Acima da meta e evoluindo" : "Acima da meta, com ritmo firme", sub ? `A projeção passou de ${de} para ${p} ${em}.` : `Você está mantendo o resultado${t?` há ${t.dias} dias úteis`:""}.`];
+  }
+  if(b.pct >= .9){
+    if(cai) return ["am", "Perto da meta, com ritmo menor", `A projeção passou de ${de} para ${p} ${em}. Ainda faltam ${dU(b.rest)} dias úteis, e a distância para 100% é de ${pontos(difP(1,b.pct))}.`];
+    if(sub) return ["ok", "Perto da meta e evoluindo", `A projeção passou de ${de} para ${p} ${em}. Faltam ${pontos(difP(1,b.pct))} para 100%.`];
+    return ["", "Perto da meta", `Você está a ${pontos(difP(1,b.pct))} de 100%${acima?` e acima do que fechou em ${mesN(ant.mes)}`:""}.`];
+  }
+  if(cai) return [b.pct<.7?"at":"am", "O ritmo pede atenção", `A projeção passou de ${de} para ${p} ${em}. O próximo objetivo abaixo mostra um passo possível a partir de hoje.`];
+  if(sub) return ["ok", "Em evolução", `A projeção passou de ${de} para ${p} ${em}. O ritmo recente está puxando o seu mês para cima.`];
+  if(acima) return ["ok", "Acima do seu mês anterior", `Você projeta ${p} e fechou ${mesN(ant.mes)} com ${pct0(ant.pct)}.`];
+  if(!t) return ["", "Meta em andamento", `A projeção está em ${p}. A tendência aparece quando houver mais dias lançados.`];
+  return ["", "Ritmo estável", `A projeção está em ${p}, quase igual à de ${t.dias} dias úteis atrás. O próximo objetivo abaixo mostra o passo seguinte.`];
+}
+function cardProgresso(b, an, evo){
+  const s = minhaSerie(), t = tendencia(s), ant = (an.meses||[]).filter(m=>!m.atual && m.pct!=null).slice(-1)[0], best = evo.best;
+  const [cl, rot, txt] = leitura(b, t, ant, best);
+  const lin = (v, q) => { const e = Math.round(v*100); return `<li class="${e>0?"up":e<0?"dn":""}">${ico(e>0?"sobe":e<0?"desce":"igual")}<span>${e ? `<b class="num">${pontos(v)}</b> ${e>0?"acima":"abaixo"}` : "<b>Igual</b>"} ${q}</span></li>`; };
+  const u = s[s.length-1], a = s[s.length-2];
+  const tl = [evo.m3!=null?["Média dos últimos 3 meses", pct0(evo.m3)]:0, best?[`Seu melhor mês (${esc(mesN(best.mes))})`, pct0(best.pct)]:0, u&&a&&u.j>=4?[`Desde ${esc(a.d)}`, (d=>d?`${d>0?"+":"−"}${Math.abs(d)} p.p.`:"igual")(Math.round(difP(u.pct,a.pct)*100))]:0].filter(Boolean);
+  return `<div class="card an prg">${tit("Seu progresso")}
+    <div class="pg-t"><div class="anres"><b class="num">${pct0(b.pct)}</b><span>da meta projetada</span></div><span class="sit ${cl}">${esc(rot)}</span></div>
+    <p>${txt}</p>
+    ${ant||t?`<ul class="evl">${ant?lin(difP(b.pct,ant.pct), `de ${esc(mesN(ant.mes))}, que fechou em ${pct0(ant.pct)}`):""}${t?lin(t.dif, `de ${t.dias} dias úteis atrás`):""}</ul>`:""}
+    ${objetivo(b, best)}
+    ${barrasMeses(an.meses)}
+    ${tl.length?`<div class="tls t${tl.length}">${tl.map(([n,v])=>`<div><b class="num">${v}</b><span>${n}</span></div>`).join("")}</div>`:""}</div>`;
+}
+function objetivo(b, best){
+  if(b.rest<=0) return "";
+  const cx = (t, de, ate, f, c, g, x) => `<div class="objv"><span class="anlbl2">${t}</span><div class="ob-b num"><b>${de}</b><div class="ob-t"><i style="width:${Math.max(3,Math.min(100,f*100)).toFixed(1)}%"></i></div><b>${ate}</b></div><p class="num">${c}</p>${g.length?`<div class="ob-g">${g.map(([n,v])=>`<div><span>${n}</span><b class="num">${v}</b></div>`).join("")}</div>`:""}${x?`<small>${x}</small>`:""}</div>`;
+  const oficial = `Meta oficial do mês: ${kr(b.meta)}.`;
+  const alem = best && best.pct > Math.max(1, b.pct) ? ` Se quiser ir além, o seu melhor mês foi ${mesN(best.mes)}, com ${pct0(best.pct)}.` : "";
+  if(b.real >= b.meta) return cx("Seu próximo objetivo", "Vendido", pct0(b.real/b.meta), 1, "<b>Meta do mês vendida.</b> O que vier agora é superação sua.", [["Vendido até agora", kr(b.real)],["Dias úteis restantes", dU(b.rest)]], oficial + alem);
+  const alvo = proximoAlvo(b), nec = (b.meta*alvo - b.real)/b.rest, falta = b.meta*alvo - b.real;
+  if(b.pct >= 1) return cx("Seu próximo objetivo: confirmar a meta", pct0(b.real/b.meta), "100%", b.real/b.meta, `<b>${kr(nec)} por dia útil</b> confirmam a meta. É menos do que a sua média.`,
+    [["Sua média por dia", kr(b.media)],["Necessário por dia", kr(nec)],["Falta vender", kr(falta)],["Dias úteis restantes", dU(b.rest)]], `A barra mostra a venda já realizada. ${oficial}${alem}`);
+  return cx(`Seu próximo objetivo: ${Math.round(alvo*100)}%`, pct0(b.pct), Math.round(alvo*100)+"%", b.pct/alvo, `<b>${kr(nec)} por dia útil</b> para alcançar ${Math.round(alvo*100)}%.`,
+    [["Sua média por dia", kr(b.media)],["Acrescentar por dia", "+ "+kr(nec-b.media)],["Falta vender até o marco", kr(falta)],["Dias úteis restantes", dU(b.rest)]], oficial + (alvo<1 ? ` Para 100%, seriam ${kr((b.meta-b.real)/b.rest)} por dia útil.` : ""));
+}
+function cardFortes(b, an, evo){
+  const f = [], s = tendencia(minhaSerie()), ant = (an.meses||[]).filter(m=>!m.atual && m.pct!=null).slice(-1)[0];
+  if(b){
+    // o peso é o valor em reais da categoria: percentual alto numa meta muito pequena não passa na frente
+    for(const o of Object.values(b.cat)) if(o.meta>=100 && o.proj>=o.meta){ const nm = o.c==="man"?"Manipulados":o.n; f.push({w: o.meta/b.meta >= .05 ? 60+40*o.meta/b.meta : 10, t:`${nm} em alta`, d:`Você projeta ${pct0(o.proj/o.meta)} da meta de ${esc(nm.toLowerCase())}, ${kr(o.proj-o.meta)} acima.`}); }
+    if(b.real>=b.meta) f.push({w:120, t:"Meta batida", d:`Você vendeu ${kr(b.real)}, ${pct0(b.real/b.meta)} da meta do mês.`});
+    if(evo.best && b.pct > evo.best.pct) f.push({w:95, t:"Seu melhor ritmo do ano", d:`A projeção de ${pct0(b.pct)} passa o seu melhor mês, ${mesN(evo.best.mes)}, com ${pct0(evo.best.pct)}.`});
+    else if(ant && difP(b.pct,ant.pct) >= .01) f.push({w:75, t:"Evolução individual", d:`Sua projeção está ${pontos(difP(b.pct,ant.pct))} acima do fechamento de ${mesN(ant.mes)}.`});
+    if(s && s.dif>=.02) f.push({w:70, t:"Ritmo em alta", d:`Você ganhou ${pontos(s.dif)} de projeção em ${s.dias} dias úteis.`});
+  }
+  const cv = evo.conv;
+  if(cv && cv.ac!=null && difP(cv.c,cv.ac) >= .01) f.push({w:72, t:"Conversão em evolução", d:`Sua conversão passou de ${pct0(cv.ac)} em ${dm(cv.ad)} para ${pct0(cv.c)}, em ${cv.n} fórmulas com decisão.`});
+  if(cv && cv.c >= .7) f.push({w:65, t:"Boa conversão", d:`${pct0(cv.c)} das suas ${cv.n} fórmulas com decisão foram aprovadas.`});
+  for(const L of sessao.lojas){ const r = ((L.rej&&L.rej.rec)||[]).filter(x=>x.conf>0), v = r.reduce((a,x)=>a+(x.confv||0),0); if(v) f.push({w:90, t:"Recuperação de vendas", d:`Você recuperou ${kr(v)} em vendas confirmadas neste mês.`}); }
+  const semP = sessao.pend && !(sessao.pend.itens||[]).some(x=>!extraNR(x));
+  if(evo.seq>=2) f.push({w:58, t:"Caixa organizado", d:`Você completou ${evo.seq} dias trabalhados sem nova pendência no caixa.`});
+  else if(semP) f.push({w:55, t:"Caixa em dia", d:"Nenhuma venda sua está esperando para passar no caixa."});
+  f.sort((x,y)=>y.w-x.w);
+  if(!f.length && b){ const o = Object.values(b.cat).filter(o=>o.meta>=b.meta*.05).sort((x,y)=>y.proj/y.meta-x.proj/x.meta)[0]; if(o) f.push({t:`${o.c==="man"?"Manipulados":o.n}: onde você está mais perto`, d:`Você projeta ${pct0(o.proj/o.meta)} da meta da categoria.`}); }
+  const li = x => `<div class="anf"><span class="anchk">${CHK}</span><div><b>${esc(x.t)}</b><span class="num">${esc(x.d)}</span></div></div>`;
+  return `<div class="card an">${tit("Seus pontos fortes")}<div class="anfortes">${f.slice(0,3).map(li).join("") || `<p class="muted">Seus pontos fortes aparecem aqui conforme o mês avança.</p>`}</div>${f.length>3?`<details class="mais"><summary>Ver mais ${f.length-3}</summary><div class="anfortes">${f.slice(3).map(li).join("")}</div></details>`:""}</div>`;
+}
+function cardEvoluir(b, evo, orc){
+  const it = [];
+  if(b && b.rest>0) for(const o of maiorEspaco(b)) it.push({v:o.gap, t:o.c==="man"?"Manipulados":o.n, c:o.proj/o.meta, l:`Projeta ${pct0(o.proj/o.meta)} da meta`, r:`− ${kr(o.gap)}`, d:`Mais ${kr(o.gap/b.rest)} por dia útil nos ${dU(b.rest)} dias restantes eliminam essa diferença.`});
+  const cv = evo.conv;
+  if(cv && cv.c < .7 && (orc.l.length || (cv.ac!=null && difP(cv.c,cv.ac) <= -.01))){
+    const r = 1-cv.c, ra = cv.ac!=null ? 1-cv.ac : null, m = ra==null ? "" : difP(r,ra) >= .01 ? `A rejeição passou de ${pct0(ra)} para ${pct0(r)} desde ${dm(cv.ad)}. ` : difP(ra,r) >= .01 ? `A rejeição já caiu de ${pct0(ra)} para ${pct0(r)} desde ${dm(cv.ad)}. ` : "";
+    it.push({v:orc.v, t:"Orçamentos", c:cv.c, l:`${pct0(cv.c)} de conversão`, r:orc.l.length?kr(orc.v):"", d:`${m}${orc.l.length?`${pl(orc.l.length,"orçamento recente pode","orçamentos recentes podem")} ser ${orc.l.length>1?"revistos":"revisto"}.`:""}`,
+      h: orc.top && orc.motivos>=5 ? `Nos motivos que você anotou, "${esc(orc.top[0])}" aparece mais: ${orc.top[1]} de ${orc.motivos}.` : "O relatório não diz por que o cliente recusou. Anotar o motivo ajuda a descobrir.", bt:orc.l.length?"Revisar oportunidades":""});
+  }
+  it.sort((x,y)=>y.v-x.v);
+  if(!it.length) return b ? `<div class="card an">${tit("Onde você pode evoluir")}<p class="muted">Nenhuma categoria sua está com diferença relevante para a meta agora.</p></div>` : "";
+  return `<div class="card an">${tit("Onde você pode evoluir")}<div class="evs">${it.slice(0,3).map((x,i)=>`<details class="ev"${i?"":" open"}><summary><span class="ev-h"><b>${esc(x.t)}</b><b class="num">${x.r}</b></span><span class="ev-b"><i style="width:${Math.min(100,x.c*100).toFixed(1)}%"></i></span><span class="ev-l num"><span>${x.l}</span><em></em></span></summary><p class="num">${x.d}</p>${x.h?`<small>${x.h}</small>`:""}${x.bt?`<button class="pri-b" data-aba="rej">${x.bt}</button>`:""}</details>`).join("")}</div><small class="muted">Em ordem de valor em reais.</small></div>`;
+}
+function cardMedalhas(evo){
+  const md = evo.med||[]; if(!md.length) return "";
+  const sim = md.filter(m=>m.st==="sim").sort((a,b)=>b.nv/b.max-a.nv/a.max || b.p-a.p), nao = md.filter(m=>m.st==="nao").sort((a,b)=>b.p-a.p);
+  const prox = nao.filter(m=>m.p>=.5).slice(0,3), outras = [...nao.filter(m=>!prox.includes(m)), ...md.filter(m=>m.st==="ver")];
+  const bar = m => `<span class="mbar"><i style="width:${(m.p*100).toFixed(0)}%"></i></span>`, pc = m => Math.min(m.nv>=m.max?100:99, Math.round(m.p*100))+"%";
+  const g = sim.map((m,i)=>`<button class="mdc nv nv${m.max===1?5:m.nv}" data-med="${i}" aria-expanded="false"><span class="anmed">${STAR3D}</span><b>${esc(m.n)}</b><small>${m.max===1?"Conquistada":`Nível ${m.nv}`}</small>${m.nv<m.max?`<span class="mpc">${bar(m)}<em class="num">${pc(m)}</em></span>`:""}</button>`).join("");
+  const lin = m => `<details class="mdl"><summary><span class="mst">${STAR}</span><span class="mdt"><b>${esc(m.n)}</b>${m.st==="ver"?`<span class="sit am">Em verificação</span>`:`<span class="mpc">${bar(m)}<em class="num">${pc(m)}</em></span>`}<small class="num">${esc(m.falta)}</small></span></summary><p>${esc(m.crit)} ${esc(m.regra||"")}</p></details>`;
+  const n = sim.length, sobra = n%3===1 && n>1 ? "r4" : n%3===2 ? "r2" : n===1 ? "r1" : "";
+  return `<div class="card an meds">${tit("Suas medalhas do mês")}
+    <div class="mtop"><span><b class="num">${n}</b> de ${md.length} medalhas conquistadas</span><span class="mbar g"><i style="width:${n/md.length*100}%"></i></span></div>
+    ${n?`<div class="mgr ${sobra}">${g}</div><div class="mexp" hidden></div>`:`<p class="muted">A primeira medalha do mês está logo abaixo.</p>`}
+    ${prox.length?`<div class="mgp"><span class="anlbl2">Próximas conquistas</span>${prox.map(lin).join("")}</div>`:""}
+    ${outras.length?`<details class="mais"><summary>Outras conquistas disponíveis (${outras.length})</summary><div class="mgp">${outras.map(lin).join("")}</div></details>`:""}
+    <small class="muted">Toque em uma medalha para ver a regra. No dia 1º do mês elas recomeçam.</small></div>`;
+}
+function abrirMedalha(bt){
+  const card = bt.closest(".meds"), ex = card.querySelector(".mexp"), ja = bt.getAttribute("aria-expanded")==="true";
+  card.querySelectorAll("[data-med]").forEach(x=>x.setAttribute("aria-expanded","false"));
+  ex.hidden = ja; if(ja) return;
+  const m = sessao.evo.med.find(x=>x.n===bt.querySelector("b").textContent);
+  ex.innerHTML = `<b>${esc(m.n)}</b><p>${esc(m.crit)} ${esc(m.regra||"")}</p>${m.falta?`<p class="num"><b>${esc(m.falta)}</b></p>`:""}`; bt.setAttribute("aria-expanded","true");
+}
+function cardHistorico(evo){
+  const c = (evo.conq||[]); if(!c.length) return "";
+  const por = {}; for(const x of c) (por[x.d.slice(0,7)] = por[x.d.slice(0,7)]||[]).push(x);
+  const M = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  return `<details class="card an hisc"><summary>${tit("Histórico de conquistas")}</summary>${Object.entries(por).map(([m,l])=>`<div class="hm"><span class="anlbl2">${M[+m.slice(5)-1]} de ${m.slice(0,4)}</span><ul>${l.map(x=>`<li><span>${esc(x.n)}</span><span class="num muted">desde ${dm(x.d)}</span></li>`).join("")}</ul></div>`).join("")}</details>`;
 }
 function telaAnaliseVend(){
-  const an = sessao.analise;
+  const an = sessao.analise, evo = sessao.evo || {};
   const v = VERSOS[diaDoAno() % VERSOS.length];
   let h = `<div class="card an anverso"><span class="anlbl">Palavra do dia</span><p>“${esc(v[0])}”</p><small>${esc(v[1])}</small></div>`;
   const fr = FRASES[diaDoAno() % FRASES.length];
   const ap = an && an.aprov > 0 ? ` Você já teve ${an.aprov} ${an.aprov>1?"orçamentos aprovados":"orçamento aprovado"} este mês: cada um é alguém cuidando melhor da saúde.` : "";
   h += `<div class="card an anfrase">${tit("Para hoje")}<p>${esc(fr)}${esc(ap)}</p></div>`;
-  if(!an){ return h + `<div class="card an vazio">Seus pontos fortes e elogios aparecem aqui assim que seus números do mês forem lançados.</div>`; }
-  h += `<div class="card an">${tit("Seus pontos fortes")}<div class="anfortes">${(an.fortes||[]).map(f=>`<div class="anf"><span class="anchk">${CHK}</span><div><b>${esc(f.t)}</b><span>${esc(f.d)}</span></div></div>`).join("") || `<p class="muted">Continue firme: seus pontos fortes aparecem aqui conforme o mês avança.</p>`}</div></div>`;
-  const ant = (an.meses||[]).filter(m=>!m.atual && m.pct!=null).slice(-1)[0];
-  const dif = ant && an.pct.tot!=null ? Math.round((an.pct.tot - ant.pct)*100) : null;
-  h += `<div class="card an">${tit("Seu progresso")}<div class="anres"><b>${pct0(an.pct.tot)}</b><span>da meta projetada${dif!=null?(dif>=0?`, ${dif} pontos acima de ${esc(ant.mes.toLowerCase())}`:`. Em ${esc(ant.mes.toLowerCase())} você fechou ${pct0(ant.pct)}: dá para chegar lá`):""}</span></div>${mesesBarras(an.meses)}<small class="muted">Você comparada com você mesma, mês a mês.</small></div>`;
-  const med = an.med || {};
-  const nivel = q => NIVEIS_MED.filter(t=>q>=t).length;
-  const meds = ELOGIOS_TODOS.map(n=>[n, med[n]||0]).sort((a,b)=>nivel(b[1])-nivel(a[1]) || b[1]-a[1]);
-  const conq = meds.filter(m=>m[1]>0).length;
-  const falta = ELOGIOS_TODOS.filter(n=>!med[n]);
-  h += `<div class="card an"><div class="anel-top">${tit("Suas medalhas do mês")}${an.seq>1?`<span class="anseq">${an.seq} dias seguidos com o caixa em dia</span>`:""}</div>
-    <div class="anres"><b>${conq}</b><span>de ${ELOGIOS_TODOS.length} medalhas conquistadas este mês</span></div>
-    <div class="angrid">${meds.map(([n,q])=>{ const lv = nivel(q), prox = NIVEIS_MED[lv];
-      if(!lv) return `<div class="anbadge off"><span class="anmed">${STAR}</span><b>${esc(n)}</b><small>${n==="Cliente recuperado"?"em verificação":"a conquistar"}</small></div>`;
-      return `<div class="anbadge nv nv${lv}"><span class="anmed">${STAR3D}</span><b>${esc(n)}</b><span class="nvdots" aria-label="nível ${lv} de 5">${[1,2,3,4,5].map(k=>`<i class="${k<=lv?"on":""}"></i>`).join("")}</span><small>${lv===5?"nível máximo":`nível ${lv}`}</small>${prox?`<span class="nvfalta">${prox-q} ${prox-q>1?"dias":"dia"} para o nível ${lv+1}</span>`:""}</div>`; }).join("")}</div>
-    ${falta.length?`<details class="anfalta"><summary>Como ganhar as outras medalhas</summary><ul>${falta.map(n=>`<li><b>${esc(n)}</b>: ${esc(COMO_GANHAR[n]||"")}</li>`).join("")}</ul></details>`:""}
-    <small class="muted">Cada medalha sobe de nível a cada dia que você repete a conquista, e a estrela fica mais dourada. No dia 1º do mês elas recomeçam.</small></div>`;
-  return h;
+  const b = minhaBase(), orc = orcsParaRetomar();
+  h += cardPrioridades(b, orc);
+  if(!an || !b) return `<div class="anv">${h}<div class="card an vazio">Seus pontos fortes e elogios aparecem aqui assim que seus números do mês forem lançados.</div></div>`;
+  return `<div class="anv">${h}${cardProgresso(b, an, evo)}${cardFortes(b, an, evo)}${cardEvoluir(b, evo, orc)}${cardMedalhas(evo)}${cardHistorico(evo)}</div>`.replace(/R\$ /g, "R$\u00a0");
 }
 let eqOrd = "prog";
 function telaEquipe(L){
@@ -1237,6 +1476,7 @@ function ligar(){
     cb.closest(".nr").classList.toggle("feito", cb.checked);
   });
   app.querySelectorAll("[data-aba]").forEach(b=>b.onclick=()=>{aba=b.dataset.aba;render();if(b.classList.contains("pri-b"))scrollTo(0,0);});
+  app.querySelectorAll("[data-med]").forEach(b=>b.onclick=()=>abrirMedalha(b));
   app.querySelectorAll("[data-sim]").forEach(inp=>{ inp.oninput=()=>simTexto(inp); simTexto(inp); });
   app.querySelectorAll("[data-rjf]").forEach(sl=>sl.onchange=()=>{ rejFiltro = sl.value; render(); });
   app.querySelectorAll("[data-nrc]").forEach(sl=>sl.onchange=()=>{ nrCanal = sl.value; render(); });
