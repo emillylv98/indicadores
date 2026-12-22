@@ -104,6 +104,13 @@ window.GestaoMetas = (() => {
     }
     return algum ? t : null;
   }
+  // Consolidado de um ano em que alguma loja não tem nenhum dado: avisa, para não comparar grupos diferentes.
+  function avisoLojas(ano) {
+    if (f.loja !== "todas") return "";
+    const cs = celulas(LOJAS.map(x => x[0]), ano, 0), com = x => x.tem || x.meta.tot;
+    const sem = LOJAS.filter(([l]) => !cs.some(x => x.loja === l && com(x))).map(x => x[1]);
+    return sem.length && sem.length < LOJAS.length ? `${ano} não tem dados de ${sem.join(" e ")}: o total soma só as outras lojas.` : "";
+  }
   const diasRest = cs => Math.max(0, ...[...new Set(cs.map(x => x.loja))].map(l => cs.filter(x => x.loja === l).reduce((s, x) => s + (x.resta || 0), 0)));
   function limite(cs, q) {
     const d = cs.filter(x => x.q[q]), b = d.reduce((s, x) => s + x.q[q].b, 0), av = d.filter(x => x.lim[q] != null);
@@ -152,7 +159,8 @@ window.GestaoMetas = (() => {
         ${k("Necessário por dia", s.falta === 0 ? "–" : reais(s.dia), rest > 0 ? `${f.loja === "todas" ? "somando todas as lojas, em " : ""}${dec(rest)} dias comerciais restantes` : "sem dias restantes")}</div>
       ${ter > 0 ? `<p class="muted nota">O faturamento geral inclui ${reais(ter)} de terceiros, que não têm meta própria.</p>` : ""}
       ${fora.length ? `<p class="aguarda">Sem meta geral cadastrada, por isso fora desta conta: ${fora.join(", ")}.</p>` : ""}
-      ${cs.some(x => x.planilha) ? `<p class="muted nota">Onde não há meta cadastrada aqui, o painel usa a meta que já está na planilha da loja.</p>` : ""}</div>`;
+      ${cs.some(x => x.planilha) ? `<p class="muted nota">Onde não há meta cadastrada aqui, o painel usa a meta que já está na planilha da loja.</p>` : ""}
+      ${avisoLojas(f.ano) ? `<p class="muted nota">${avisoLojas(f.ano)}</p>` : ""}</div>`;
   }
 
   function indicadores(cs) {
@@ -214,7 +222,7 @@ window.GestaoMetas = (() => {
     if (!lin.length) return "";
     return `<div class="card an"><div class="canal-h"><span>Histórico anual · ${nInd(f.ind)[1]}</span></div><div class="tbl-wrap"><table><thead><tr><th>Ano</th><th>Meta</th><th>Realizado</th><th>Atingido</th><th>Diferença</th></tr></thead><tbody>
       ${lin.map(({ a, s }) => `<tr><td>${a}${s.aberto && s.real != null ? "*" : ""}</td><td>${reais(s.meta)}</td><td>${reais(s.real)}</td><td>${pill(stMeta(s.ritmo), perc(s.pct))}</td><td>${s.dif == null ? "–" : (s.dif > 0 ? "+" : "") + reais(s.dif)}</td></tr>`).join("")}</tbody></table></div>
-      <p class="muted nota">* ano em andamento: a cor segue o ritmo dos meses que já têm vendas.</p></div>`;
+      <p class="muted nota">* ano em andamento: a cor segue o ritmo dos meses que já têm vendas.${lin.map(x => avisoLojas(x.a)).filter(Boolean).map(x => " " + x).join("")}</p></div>`;
   }
 
   /* ---- cadastro ---- */
