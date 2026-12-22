@@ -168,6 +168,7 @@ main .inner{display:flex;flex-direction:column;gap:18px}
 .olist>div{min-width:0}
 .orc-item .big{font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1;color:var(--bad)}
 .orc-item small{color:var(--muted);font-size:.8rem}
+.vrej{display:block;font-size:.7rem;margin-top:2px;white-space:nowrap}
 .orc-lbl{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .rejbar{height:8px;border-radius:99px;background:#92E6A7;overflow:hidden}
 .rejbar i{display:block;height:100%;background:#E57373}
@@ -635,6 +636,15 @@ function linhasRej(lista){
     const det = orcs&&orcs.length&&rjAberto===id ? `<tr><td colspan="5">${listaOrc(orcs, fk||null)}</td></tr>` : "";
     return `<tr${orcs&&orcs.length?` class="rjrow" data-rj="${esc(id)}" tabindex="0"`:""}><td>${esc(nome)}${canal?`<span class="cn"> ${canal}</span>`:""}${fk&&sbOk&&sessao.tipo!=="consultora"&&orcs&&orcs.length?(()=>{const n=new Set(orcs.map(o=>String(o.nr).split("-")[0]).filter(nb=>{const r=rejsSalvos.get(fk+"|"+nb);return r&&r.motivo;})).size;return `<span class="jcount rjc">${n} ${n===1?"justificado":"justificados"}</span>`;})():""}</td><td>${v.efet}</td><td>${v.efet-v.rej}</td><td><b style="color:var(--bad)">${v.rej}</b></td><td><span class="pill ${t==null?"nd":t<=.3?"ok":t<=.45?"med":"baixo"}">${pct0(t)}</span></td></tr>` + det;}).join("");
 }
+// total da loja: igual ao Fórmula Certa, em número de orçamentos e em valor
+const totLojaRej = L => {
+  if(!L.orc || !L.orc.length) return "";
+  const comV = L.orc.some(o => o.vEfet);
+  const nome = o => o.canal==="geral" ? "Loja toda" : "Loja " + o.canal.toUpperCase();
+  return `<div class="tbl-wrap"><table class="rjt"><thead><tr><th></th><th>Feitos</th><th>Rejeit.</th><th>% em nº</th>${comV?"<th>% em valor</th>":""}</tr></thead><tbody>${L.orc.map(o=>{ const t = o.efet ? o.rej/o.efet : null, tv = o.vEfet ? o.vRej/o.vEfet : null, cl = x => x==null?"nd":x<=.3?"ok":x<=.45?"med":"baixo";
+    return `<tr><td>${esc(nome(o))}</td><td>${o.efet.toLocaleString("pt-BR")}</td><td><b style="color:var(--bad)">${o.rej}</b></td><td><span class="pill ${cl(t)}">${pct0(t)}</span></td>${comV?`<td><span class="pill ${cl(tv)}">${pct0(tv)}</span>${o.vRej?`<small class="muted vrej">R$ ${brl(o.vRej)}</small>`:""}</td>`:""}</tr>`; }).join("")}</tbody></table></div>
+    <small class="muted">${L.orc[0].fc ? `Igual ao relatório do Fórmula Certa (${esc(L.orc[0].fc)}), pela filial do orçamento. Em nº = orçamentos rejeitados ÷ feitos. Em valor = R$ rejeitado ÷ R$ orçado.` : "Soma das semanas lançadas na planilha."}</small>`;
+};
 const tabRej = (corpo) => `<div class="tbl-wrap"><table class="rjt"><thead><tr><th></th><th>Feitos</th><th>Aprov.</th><th>Rejeit.</th><th>% rej.</th></tr></thead><tbody>${corpo}</tbody></table></div>`;
 
 const marcado = r => { try{ return localStorage.getItem("nr:"+r)==="1"; }catch(e){ return false; } };
@@ -774,7 +784,7 @@ function telaGestao(){
       const ls = p.rej.lista||{};
       if(cs.length) cs.forEach(([c,v])=>lin.push([p.pessoa,c,v,ls[c],L.slug+"|"+(c||"geral")])); else lin.push([p.pessoa,"",p.rej,ls[""],L.slug+"|geral"]); }
     lin.sort((a,b)=>b[2].rej-a[2].rej);
-    const totLoja = L.orc && L.orc.length ? tabRej(L.orc.map(o=>[o.canal==="geral"?"Loja toda":"Loja "+o.canal.toUpperCase(),"",o]).map(x=>linhasRej([x])).join("")) : "";
+    const totLoja = totLojaRej(L);
     h += `${totLoja?`<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="canal-h"><span>Total da loja no mês</span></div>${totLoja}</div>`:""}${recGestao(L)}
       <div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="canal-h"><span>Por consultora${per?` · ${esc(per)}`:""}</span></div><span class="muted" style="font-size:.8rem">Toque no nome para ver os números dos orçamentos</span>
       ${lin.length?tabRej(linhasRej(lin)):`<p class="aguarda">Ainda sem o relatório de rejeitados desta loja.</p>`}</div></div></main>`;
@@ -784,7 +794,7 @@ function telaGestao(){
   h += `<h2 class="sec-title"><span class="chip"></span>Total da loja</h2>
     <div class="canais"><div class="card canal">${`<div class="canal-h"><span>Tendência geral</span></div><div class="ringbox">${ring(L.total.pct.tot,96)}<div class="fig num"><span>Realizado</span><b>R$ ${k(L.total.real.tot)}</b><span>meta ${k(L.total.meta.tot)}</span><span>projeção ${k(L.total.proj.tot)}</span></div></div>`}${faltaHtml(L.total)}${barras(L.total)}</div>
     <div class="card" style="display:flex;flex-direction:column;gap:14px"><div class="canal-h"><span>Orçamentos rejeitados no mês</span></div>
-      ${L.orc && L.orc.length ? `<div class="orc">${L.orc.map(o=>{const t=o.efet?o.rej/o.efet:null;return `<div class="orc-item"><span class="orc-lbl">${o.canal==="geral"?"Loja":o.canal.toUpperCase()}</span><span class="big num">${o.rej.toLocaleString("pt-BR")}</span><small class="num">de ${o.efet.toLocaleString("pt-BR")} feitos · ${pct(t)} rejeitado</small><div class="rejbar"><i style="width:${Math.min(100,(t||0)*100)}%"></i></div></div>`;}).join("")}</div>` : `<p class="aguarda">Sem dados de orçamentos nesta planilha.</p>`}
+      ${L.orc && L.orc.length ? `<div class="orc">${L.orc.map(o=>{const t=o.efet?o.rej/o.efet:null;return `<div class="orc-item"><span class="orc-lbl">${o.canal==="geral"?"Loja":o.canal.toUpperCase()}</span><span class="big num">${o.rej.toLocaleString("pt-BR")}</span><small class="num">de ${o.efet.toLocaleString("pt-BR")} feitos · ${pct(t)} em número${o.vEfet?` · ${pct(o.vRej/o.vEfet)} em valor`:""}</small><div class="rejbar"><i style="width:${Math.min(100,(t||0)*100)}%"></i></div></div>`;}).join("")}</div>` : `<p class="aguarda">Sem dados de orçamentos nesta planilha.</p>`}
     </div></div>`;
   // consultoras
   const ps = [...L.pessoas];
