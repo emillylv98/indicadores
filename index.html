@@ -773,7 +773,8 @@ const marcado = r => { try{ return localStorage.getItem("nr:"+r)==="1"; }catch(e
 const extraNR = x => /CORTESIA|RRS/.test(semAcento(String(x.filial||"")).toUpperCase());
 const nomeVend = v => String(v||"").toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
 let extrasNR = "";
-function cardExtrasNR(l, linha){
+function cardExtrasNR(l, linha, dia){
+  if(!l.length) return `<div class="card nrex" style="border-color:var(--warn);background:var(--warn-bg);display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Cortesias e RRS de ${esc(dia.slice(0,5))}</span></div><span>Nenhuma cortesia ou RRS nesse dia.</span></div>`;
   const ds = [...new Set(l.map(x=>x.data))], tot = l.reduce((t,x)=>t+x.valor,0);
   l = l.slice().sort((a,b)=>b.data.split("/").reverse().join("").localeCompare(a.data.split("/").reverse().join("")));
   return `<div class="card nrex" style="border-color:var(--warn);background:var(--warn-bg);display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Cortesias e RRS${ds.length===1?` de ${esc(ds[0].slice(0,5))}`:""}</span></div><details class="ultdia"><summary><div class="tend"><b class="num" style="font-size:1.6rem">${l.length}</b><span class="muted">${l.length>1?"vendas":"venda"} · R$ ${brl(tot)}</span></div><span class="ver muted">Ver vendas</span></summary><div class="ultdia-l">${l.map(linha).join("")}</div></details><span class="muted" style="font-size:.78rem">Ficam separadas: não somam nas vendas não recebidas.</span></div>`;
@@ -785,12 +786,13 @@ function blocoNR0(itens, porVend, aposAlerta){
     const just = !porVend && sbOk ? `<div class="just"><textarea rows="2" maxlength="500" data-jl="${esc(x.filial)}" data-jn="${esc(x.req)}" placeholder="Justificativa da venda. Não escreva nome completo, telefone, remédio ou doença.">${esc(j?j.justificativa:"")}</textarea><div class="jrow"><button class="jbtn" data-jsave="${esc(x.filial)}|${esc(x.req)}">Salvar</button><span class="jmsg muted"></span></div></div>` : "";
     const gest = porVend && sbOk ? (()=>{ const r = justs.find(j=>j.loja===x.filial && j.nr_venda===x.req); return r ? `<div class="just"><span class="muted" style="font-size:.8rem">Justificativa (${esc(r.login)}): ${esc(r.justificativa)}</span></div>` : ""; })() : "";
     const fe = feitoDe(x, porVend); return `<div class="nrw"${porVend?"":` id="nr-${esc(x.req)}"`}><label class="nr ${fe?"feito":""}"><input type="checkbox" data-nr="${esc(x.req)}" data-nl="${esc(x.filial)}" ${fe?"checked":""}><div class="who"><b>Nº ${esc(x.req)}${porVend?` · ${esc(x.filial)}`:""}</b><span>${esc(x.data)}${x.cliente?` · ${esc(x.cliente)}`:""}</span>${porVend&&x.vend?`<small class="nrvend">Vendedora: ${esc(nomeVend(x.vend))}</small>`:""}${/CORTESIA/i.test(String(x.filial||""))?`<em class="cort">Cortesia: passar no caixa</em>`:""}</div><span class="num">R$ ${brl(x.valor)}</span></label>${just}${gest}</div>`; };
-  { const ex = itens.filter(extraNR); if(ex.length){ extrasNR = cardExtrasNR(ex, linha); itens = itens.filter(x=>!extraNR(x));
-    if(!itens.length) return `<div class="card vazio">Nenhuma venda pendente de passar no caixa. Tudo em dia.</div>` + extrasNR; } }
   // destaque: vendas não recebidas do dia anterior ao relatório (ex.: relatório até 10/12 → 10/12/26)
   // último dia de funcionamento: se o relatório termina em domingo, usa o sábado
   let ontem = "";
   if(sessao.pend.ate){ const q = sessao.pend.ate.split("/").map(Number); const dq = new Date(q[2], q[1]-1, q[0]); while(fechado(dq)) dq.setDate(dq.getDate()-1); ontem = String(dq.getDate()).padStart(2,"0")+"/"+String(dq.getMonth()+1).padStart(2,"0")+"/"+String(dq.getFullYear()).slice(2); }
+  // gestão: só as do último dia, com a soma delas. A vendedora continua vendo todas as dela.
+  { const ex = itens.filter(extraNR); if(ex.length){ extrasNR = cardExtrasNR(porVend && ontem ? ex.filter(x=>x.data===ontem) : ex, linha, ontem); itens = itens.filter(x=>!extraNR(x));
+    if(!itens.length) return `<div class="card vazio">Nenhuma venda pendente de passar no caixa. Tudo em dia.</div>` + extrasNR; } }
   const dest = itens.filter(x => x.data === ontem);
   const hd = `<div class="card" style="border-color:${dest.length?"var(--warn)":"var(--good)"};background:${dest.length?"var(--warn-bg)":"var(--good-bg)"};display:flex;flex-direction:column;gap:6px"><div class="canal-h"><span>Vendas do último dia não baixadas${ontem?` · ${esc(ontem)}`:""}</span></div>${dest.length ? (()=>{ const tend = `<div class="tend"><b class="num" style="font-size:1.6rem">${dest.length}</b><span class="muted">${dest.length>1?"vendas":"venda"} · R$ ${brl(dest.reduce((t,x)=>t+x.valor,0))}</span></div>`; return porVend ? `<details class="ultdia"><summary>${tend}<span class="ver muted">Ver vendas</span></summary><div class="ultdia-l">${dest.map(linha).join("")}</div></details>` : tend + `<div class="irnr">${dest.map(x=>`<button class="jbtn" data-irnr="${esc(x.req)}">Conferir venda nº ${esc(x.req)}</button>`).join("")}</div>`; })() : `<span>Nenhuma venda do último dia ficou sem baixa. ${porVend ? "Parabéns, você está em dia!" : "As pendências abaixo são de dias anteriores."}</span>`}</div>`;
   const grupos = {};
