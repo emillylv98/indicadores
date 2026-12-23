@@ -252,6 +252,37 @@ tr.rjrow{cursor:pointer} tr.rjrow:hover td{background:var(--bg)}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .chips span{font-size:.7rem;padding:1px 6px;border-radius:6px;font-variant-numeric:tabular-nums}
 
+/* quem vende na Matriz e na Filial, ou em PDV e WEB: os quadros lado a lado e o consolidado embaixo, na largura toda */
+.soma{grid-row:span 2}
+.soma .mini{grid-template-columns:repeat(2,minmax(0,1fr))}
+.quadro{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;justify-items:center;text-align:center}
+.quadro .lin{width:100%;display:flex;flex-direction:column;gap:3px;font-size:.76rem;white-space:nowrap}
+.quadro .lin>div:not(.falta){display:flex;justify-content:space-between;gap:6px;color:var(--muted)}
+.quadro .lin>div:not(.falta) b{color:var(--ink);font-weight:600}
+.quadro .lin p{margin:0 0 2px;font-size:.84rem;text-align:left;color:var(--muted)}
+.quadro .lin p b{font-family:var(--f-display);font-size:1.02rem;color:var(--ink)}
+.quadro .falta{padding:5px 6px;gap:0;font-size:.76rem;margin-top:2px}
+.quadro .falta b{font-size:1rem;line-height:1.25}
+.quadro .rejc{color:var(--bad);display:inline-flex;gap:4px;align-items:center;justify-content:center}
+.quadro .chips{width:100%;display:grid}
+.quadro .chips span{display:flex;justify-content:space-between;gap:4px}
+.quadro .chips b{font-weight:600}
+.quadro.largo{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);grid-template-rows:none;align-items:center;column-gap:12px}
+.quadro.largo .lbl,.quadro.largo .chips{grid-column:1/-1}
+.quadro.largo .chips{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.quadro.largo .chips span{justify-content:center}
+.quadro.largo .falta{flex-direction:row;justify-content:space-between;align-items:center;padding:4px 8px}
+.quadro.cons{background:color-mix(in srgb,var(--good) 8%,var(--surface));border-color:color-mix(in srgb,var(--good) 34%,transparent)}
+.quadro.cons .ok{background:color-mix(in srgb,var(--good) 13%,var(--surface))}
+/* as tabelas cabem no cartão sem rolar de lado */
+.soma .tbls{grid-template-columns:minmax(0,1fr);margin-inline:-6px}
+.soma table{font-size:.68rem;letter-spacing:-.01em}
+.soma th,.soma td{padding:5px 1.5px}
+.soma th:first-child,.soma td:first-child{padding-left:0}
+.soma th:last-child,.soma td:last-child{padding-right:0}
+.soma td:first-child{white-space:normal;line-height:1.2}
+.soma thead th{font-size:.56rem;letter-spacing:0}
+.soma td .pill{font-size:.64rem;padding:1px 4px}
 details{font-size:.85rem}
 summary{cursor:pointer;color:var(--l1);font-weight:600;padding:2px 0}
 :root:not([data-theme="light"]) summary{color:inherit}
@@ -578,7 +609,7 @@ function tabela(b, titulo){
   const lin = [...CATS,["tot","Total"]].map(([c,n])=>`<tr class="${c==="tot"?"tot":""}"><td>${n}</td><td>${brl(b.meta[c])}</td><td>${brl(b.real[c])}</td><td>${brl(b.proj[c])}</td><td><span class="pill ${classe(b.pct[c])}">${pct(b.pct[c])}</span></td></tr>`).join("");
   return `<div class="tbl-wrap"><table>${titulo?`<caption>${esc(titulo)}</caption>`:""}<thead><tr><th></th><th>Meta</th><th>Realizado</th><th>Projetado</th><th>%</th></tr></thead><tbody>${lin}</tbody></table></div>`;
 }
-const tabelas = canais => `<details><summary>Ver números completos</summary><div class="tbls">${canais.map(c=>tabela(c, canais.length>1?nomeCanal(c.canal):"")).join("")}</div></details>`;
+const tabelas = (canais, nomes) => `<details><summary>Ver números completos</summary><div class="tbls">${canais.map((c,i)=>tabela(c, nomes?nomes[i]:canais.length>1?nomeCanal(c.canal):"")).join("")}</div></details>`;
 
 const legenda = `<p class="legenda"><span><i style="background:var(--l1)"></i>realizado</span><span><i style="background:var(--l3);opacity:.7"></i>projeção do mês</span><span><span class="pill ok">100%+</span> meta</span><span><span class="pill med">85–99%</span> perto</span><span><span class="pill baixo">&lt;85%</span> atenção</span></p>`;
 
@@ -1029,8 +1060,50 @@ function totalPessoa(p){
   return m? pr/m : null;
 }
 
+// a mesma pessoa na Filial, ligada pelo crachá quando os dados são gerados
+function naFilial(p){
+  const F = p.fil ? sessao.lojas.find(x=>x.slug==="teotonio") : null, q = F && F.pessoas.find(x=>x.mat===p.fil);
+  return q ? {canais:q.canais, dias:Math.max(0, F.diasUteis-F.diasRealizados)} : null;
+}
+// soma de todos os canais da pessoa, como se fossem uma meta só. O percentual é a soma das projeções dividida pela soma das metas,
+// nunca a média dos percentuais. É um resultado só da pessoa: não entra na meta nem no total de loja nenhuma
+function consolidar(canais){
+  const b = {meta:{}, real:{}, proj:{}, pct:{}};
+  for(const c of [...CATS.map(([x])=>x), "tot"]){
+    for(const v of ["meta","real","proj"]) b[v][c] = canais.reduce((s,x)=>s+(x[v][c]||0),0);
+    b.pct[c] = b.meta[c] ? b.proj[c]/b.meta[c] : null;
+  }
+  return b;
+}
+// quadro de uma loja, de um canal ou do consolidado (total), sem quebra de texto: o anel e um dado por linha
+function quadroLoja(b, nome, {cl="", loja="", dias=DIAS_REST, rejc, total}={}){
+  const fmt = total ? v => Math.round(v).toLocaleString("pt-BR") : k, lin = (n,v) => `<div><span>${n}</span><b>${total?"R$ ":""}${fmt(v)}</b></div>`;
+  const falta = (b.meta.tot||0) - (b.real.tot||0);
+  const linhas = (total ? `<p><b>R$ ${fmt(b.real.tot)}</b> / R$ ${fmt(b.meta.tot)}</p>${lin("Projeção", b.proj.tot)}` : lin("Realizado", b.real.tot) + lin("Meta", b.meta.tot))
+    + (!b.meta.tot ? "" : falta<=0 ? `<div class="falta ok"><span>Meta batida</span><b>+R$ ${fmt(-falta)}</b></div>`
+      : lin("Falta", falta) + lin(dias>0 ? (total?"Necessário por dia":"Por dia") : "Último dia", dias>0 ? falta/dias : falta))
+    + (rejc ? `<span class="rejc">${icX} ${rejc.rej} rejeitados</span>` : "");
+  return `<div class="mcanal quadro ${cl}"${loja?` data-loja="${loja}"`:""}><span class="lbl">${nome}</span>${ring(b.pct.tot, total?76:62)}
+      <div class="lin num">${linhas}</div>
+      <div class="chips">${CATS.filter(([x])=>x!=="ter"||temCat(b,x)).map(([x,n])=>`<span class="${classe(b.pct[x])}">${n.split(" ")[0].slice(0,5)}. <b>${pct0(b.pct[x])}</b></span>`).join("")}</div></div>`;
+}
+// quem vende em mais de um lugar (Matriz e Filial, ou PDV e WEB): um quadro para cada um, com a sua meta e a sua projeção, e embaixo o
+// consolidado da pessoa
+function cardConsolidado(p, rej, f){
+  const de = (loja, c) => loja+(c.canal?" · "+c.canal:""), rejCanal = c => c.canal && p.rej && p.rej.canais && p.rej.canais[c.canal];
+  const partes = [...p.canais.map(c=>({b:c, nome:c.canal||"Matriz", tab:f?de("Matriz",c):nomeCanal(c.canal), cl:cls(c.canal), rejc:rejCanal(c)})),
+    ...(f?f.canais:[]).map(c=>({b:c, nome:de("Filial",c), tab:de("Filial",c), cl:"", loja:"teotonio", dias:f.dias}))];
+  const t = consolidar(partes.map(x=>x.b)), n = partes.length;
+  const mini = partes.map((x,i)=>quadroLoja(x.b, x.nome, {...x, cl:x.cl+(n%2 && i===n-1 ? " largo" : "")})).join("")
+    + quadroLoja(t, "Total consolidado", {cl:"largo cons", dias:f?Math.min(DIAS_REST, f.dias):DIAS_REST, total:true});
+  return `<div class="card pcard soma"><div class="pcard-h"><h3>${esc(p.pessoa)}</h3>${rej}</div><div class="mini">${mini}</div>${
+    tabelas([...partes.map(x=>x.b), t], [...partes.map(x=>x.tab), "Total consolidado"])}</div>`;
+}
+
 function cardPessoa(p){
   const rej = p.rej ? `<span class="rejtag num" title="Orçamentos rejeitados ${esc(p.rej.periodo||"")}">${icX} ${p.rej.rej} rejeitados${p.rej.efet?` de ${p.rej.efet}`:""}</span>` : `<span class="rejtag nd">rejeitados: aguardando</span>`;
+  const f = naFilial(p);
+  if(f || p.canais.length>1) return cardConsolidado(p, rej, f);
   const mini = p.canais.map(c=>`<div class="mcanal ${cls(c.canal)}">
       <div class="top">${ring(c.pct.tot, 52)}<div style="display:flex;flex-direction:column;min-width:0"><span class="lbl">${c.canal||"Total"}</span><span class="val num">${k(c.real.tot)} / ${k(c.meta.tot)}</span>${faltaHtml(c,true)}${p.rej&&p.rej.canais&&p.rej.canais[c.canal]?`<span class="val num" style="color:var(--bad);display:inline-flex;gap:4px;align-items:center">${icX} ${p.rej.canais[c.canal].rej} rejeitados</span>`:""}</div></div>
       <div class="chips">${CATS.filter(([x])=>temCat(c,x)).map(([x,n])=>`<span class="${classe(c.pct[x])}">${n.split(" ")[0].slice(0,5)}. ${pct0(c.pct[x])}</span>`).join("")}</div></div>`).join("");
